@@ -9,6 +9,9 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField]private float dashDuration = 0.15f;
     [SerializeField]private float dashCooldown = 0.5f;
 
+    [Tooltip("Trail that only emits while dashing. Optional.")]
+    [SerializeField]private TrailRenderer dashTrail;
+
     private Rigidbody2D rb;
     private Vector2 moveInput;
     private Animator animator;
@@ -22,6 +25,11 @@ public class PlayerMovement : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
+
+        if (dashTrail != null)
+        {
+            dashTrail.emitting = false;
+        }
     }
 
     // Update is called once per frame
@@ -71,9 +79,19 @@ public class PlayerMovement : MonoBehaviour
         Vector2 dashDir = moveInput.sqrMagnitude > 0.01f ? moveInput.normalized : lastMoveDir;
         rb.linearVelocity = dashDir * dashSpeed;
 
+        if (dashTrail != null)
+        {
+            dashTrail.emitting = true;
+        }
+
         yield return new WaitForSeconds(dashDuration);
 
         isDashing = false;
+
+        if (dashTrail != null)
+        {
+            dashTrail.emitting = false;
+        }
 
         yield return new WaitForSeconds(dashCooldown);
 
