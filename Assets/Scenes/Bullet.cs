@@ -13,6 +13,11 @@ public class Bullet : MonoBehaviour
     [Tooltip("Destroy the bullet when it collides with something.")]
     [SerializeField] private bool destroyOnHit = true;
 
+    [Tooltip("Damage dealt to a Target when this bullet hits it.")]
+    [SerializeField] private float damage = 1f;
+
+    public float Damage => damage;
+
     private void Start()
     {
         Destroy(gameObject, lifetime);
