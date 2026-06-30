@@ -1,0 +1,41 @@
+using UnityEngine;
+
+/// <summary>
+/// A simple projectile. Spawned by <see cref="GunShoot"/> with a velocity already applied,
+/// it just cleans itself up after a lifetime (or on hitting something).
+/// </summary>
+[RequireComponent(typeof(Rigidbody2D))]
+public class Bullet : MonoBehaviour
+{
+    [Tooltip("Seconds before the bullet despawns on its own.")]
+    [SerializeField] private float lifetime = 3f;
+
+    [Tooltip("Destroy the bullet when it collides with something.")]
+    [SerializeField] private bool destroyOnHit = true;
+
+    [Tooltip("Damage dealt to a Target when this bullet hits it.")]
+    [SerializeField] private float damage = 1f;
+
+    public float Damage => damage;
+
+    private void Start()
+    {
+        Destroy(gameObject, lifetime);
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (destroyOnHit)
+        {
+            Destroy(gameObject);
+        }
+    }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (destroyOnHit)
+        {
+            Destroy(gameObject);
+        }
+    }
+}
