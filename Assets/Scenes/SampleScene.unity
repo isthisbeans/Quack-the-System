@@ -134,6 +134,8 @@ GameObject:
   - component: {fileID: 104127409}
   - component: {fileID: 104127414}
   - component: {fileID: 104127415}
+  - component: {fileID: 104127416}
+  - component: {fileID: 104127417}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -359,7 +361,7 @@ Transform:
   m_GameObject: {fileID: 104127408}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -2.38, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -498,6 +500,41 @@ TrailRenderer:
   m_Autodestruct: 0
   m_Emitting: 0
   m_ApplyActiveColorSpace: 1
+--- !u!114 &104127416
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104127408}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ddc844a331fd423ea559f41a4fdfdbe8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  maxHearts: 3
+  invulnerabilityTime: 1
+  hitFlashColor: {r: 1, g: 0, b: 0, a: 1}
+  hitFlashDuration: 0.1
+--- !u!114 &104127417
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104127408}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a1160c1a59d41bf9a47f123a59209cb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeartsUI
+  playerHealth: {fileID: 104127416}
+  fullHeart: {fileID: 1894235329282866891, guid: dea664b7aacaf32128df1498a7d5b92d, type: 3}
+  halfHeart: {fileID: -41573183388430276, guid: dea664b7aacaf32128df1498a7d5b92d, type: 3}
+  emptyHeart: {fileID: 7293680549102958418, guid: dea664b7aacaf32128df1498a7d5b92d, type: 3}
+  heartSize: 60
+  spacing: 6
+  padding: {x: 20, y: 20}
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -729,6 +766,8 @@ GameObject:
   - component: {fileID: 1846946634}
   - component: {fileID: 1846946638}
   - component: {fileID: 1846946637}
+  - component: {fileID: 1846946639}
+  - component: {fileID: 1846946640}
   m_Layer: 0
   m_Name: robotRed
   m_TagString: Untagged
@@ -831,8 +870,8 @@ Transform:
   m_GameObject: {fileID: 1846946633}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.06, y: -0.1, z: 0}
-  m_LocalScale: {x: 0.8, y: 0.8, z: 0.8}
+  m_LocalPosition: {x: 5.49, y: -0.1, z: 0}
+  m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -890,6 +929,36 @@ CapsuleCollider2D:
   m_Offset: {x: 0, y: 0}
   m_Size: {x: 2, y: 1.5}
   m_Direction: 0
+--- !u!114 &1846946639
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1846946633}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f11012684ff4b56aa57db3bcaed696f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyFollow
+  followRange: 5
+  stopDistance: 0.75
+  moveSpeed: 2.5
+  target: {fileID: 0}
+--- !u!114 &1846946640
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1846946633}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f15a36fe4104f11a4673fddfe413869, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyContactDamage
+  damage: 0.5
+  damageRange: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

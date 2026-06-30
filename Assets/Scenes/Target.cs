@@ -63,6 +63,12 @@ public class Target : MonoBehaviour
 
     public void TakeDamage(float amount)
     {
+        // Getting shot makes the enemy notice and chase the player, even from across the map.
+        if (TryGetComponent<EnemyFollow>(out var follow))
+        {
+            follow.Aggro();
+        }
+
         health -= amount;
 
         if (health <= 0f)
