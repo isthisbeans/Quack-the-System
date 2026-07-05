@@ -28,7 +28,13 @@ public class GunShoot : MonoBehaviour
             return;
         }
 
-        if (Mouse.current.leftButton.wasPressedThisFrame && Time.time >= nextFireTime)
+        // Don't shoot while the menu is open (clicks belong to the UI).
+        if (MenuController.IsMenuOpen)
+        {
+            return;
+        }
+
+        if (Mouse.current.leftButton.wasPressedThisFrame && Time.time >= nextFireTime )
         {
             Shoot();
             nextFireTime = Time.time + fireCooldown;
