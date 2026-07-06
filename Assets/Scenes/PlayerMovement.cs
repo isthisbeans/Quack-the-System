@@ -26,6 +26,9 @@ public class PlayerMovement : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
 
+        // Physics impacts (bullets, bumping walls) should never spin the duck.
+        rb.freezeRotation = true;
+
         if (dashTrail != null)
         {
             dashTrail.emitting = false;

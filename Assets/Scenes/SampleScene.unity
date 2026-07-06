@@ -10250,6 +10250,8 @@ GameObject:
   - component: {fileID: 104127415}
   - component: {fileID: 104127416}
   - component: {fileID: 104127417}
+  - component: {fileID: 104127419}
+  - component: {fileID: 104127420}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -10649,6 +10651,57 @@ MonoBehaviour:
   heartSize: 60
   spacing: 6
   padding: {x: 20, y: 20}
+--- !u!114 &104127419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104127408}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fed2b6fab700e724eb7fa33b646a8362, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerItemHandler
+  inventory: {fileID: 0}
+  dropKey: 20
+--- !u!70 &104127420
+CapsuleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104127408}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_Size: {x: 0.9375, y: 1.1875}
+  m_Direction: 0
 --- !u!1 &142305538
 GameObject:
   m_ObjectHideFlags: 0
@@ -10952,6 +11005,7 @@ GameObject:
   - component: {fileID: 357589613}
   - component: {fileID: 357589615}
   - component: {fileID: 357589614}
+  - component: {fileID: 357589616}
   m_Layer: 5
   m_Name: Inventory
   m_TagString: Untagged
@@ -11029,6 +11083,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 357589612}
   m_CullTransparentMesh: 1
+--- !u!114 &357589616
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 357589612}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08adfedfc70315042bd27427e86d996c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InventoryManager
+  itemIconPrefab: {fileID: 4711866226179457135, guid: 8c3fa1d92e074b64a9f21c6d5b08e347, type: 3}
+  startingItems:
+  - {fileID: 1020435348}
+  dropOffset: {x: 1, y: 0}
 --- !u!1 &363469086
 GameObject:
   m_ObjectHideFlags: 0
@@ -12560,6 +12630,8 @@ GameObject:
   - component: {fileID: 1020435346}
   - component: {fileID: 1020435345}
   - component: {fileID: 1020435347}
+  - component: {fileID: 1020435348}
+  - component: {fileID: 1020435349}
   m_Layer: 0
   m_Name: Gun
   m_TagString: Untagged
@@ -12674,6 +12746,68 @@ MonoBehaviour:
   muzzle: {fileID: 0}
   bulletSpeed: 20
   fireCooldown: 0.15
+--- !u!114 &1020435348
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1020435343}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 135abaebb64669a44adc6f650cd79de7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Item
+  itemName: 
+  icon: {fileID: 0}
+  pickupCooldown: 1
+  Sprite: {fileID: 1020435345}
+--- !u!61 &1020435349
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1020435343}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 0.5, y: 0.4375}
+    newSize: {x: 0.5, y: 0.4375}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 0.5, y: 0.4375}
+  m_EdgeRadius: 0
 --- !u!224 &1046193372 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5672230487845434335, guid: 317d9a7af8c96984ea83dd05d9683431, type: 3}
@@ -26268,7 +26402,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyContactDamage
   damage: 0.5
-  damageRange: 1
+  damageRange: 1.2
 --- !u!1 &1994496710
 GameObject:
   m_ObjectHideFlags: 0

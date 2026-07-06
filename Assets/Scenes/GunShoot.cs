@@ -50,6 +50,17 @@ public class GunShoot : MonoBehaviour
         Bullet bullet = Instantiate(bulletPrefab, spawn.position, Quaternion.identity);
         bullet.transform.right = dir;
 
+        // The bullet spawns inside the shooter, so ignore the shooter's own
+        // colliders (the gun's pickup trigger and the player's body) or it
+        // would explode instantly and shove the player around.
+        if (bullet.TryGetComponent<Collider2D>(out var bulletCollider))
+        {
+            foreach (Collider2D ownerCollider in GetComponentsInParent<Collider2D>())
+            {
+                Physics2D.IgnoreCollision(bulletCollider, ownerCollider);
+            }
+        }
+
         if (bullet.TryGetComponent<Rigidbody2D>(out var rb))
         {
             rb.linearVelocity = dir * bulletSpeed;

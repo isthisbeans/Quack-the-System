@@ -33,7 +33,9 @@ public class Bullet : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (destroyOnHit)
+        // Triggers are mostly item pickup zones (like a dropped gun) that the
+        // bullet should fly straight through; only shootable targets stop it.
+        if (destroyOnHit && other.TryGetComponent<Target>(out _))
         {
             Destroy(gameObject);
         }
