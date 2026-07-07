@@ -20,14 +20,15 @@ public class Item : MonoBehaviour
     /// <summary>True while this item sits in an inventory slot.</summary>
     public bool InInventory { get; private set; }
 
-    /// <summary>True while this item is in the inventory AND held by its holder (like the gun in the player's hand).</summary>
-    public bool IsHeld => InInventory && holder != null;
+    /// <summary>True while this item is in the inventory AND equipped (like the gun in the player's hand).</summary>
+    public bool IsEquipped { get; private set; }
 
     /// <summary>True when the player is allowed to pick this item up.</summary>
     public bool CanBePickedUp => !InInventory && Time.time >= nextPickupTime;
 
-    // Items that start as a child of something (like the gun in the player's
-    // hand) return there when picked up; free-standing items are hidden instead.
+    // The transform an equipped item returns to (e.g. the player's hand) when
+    // it starts as a child of something. Null for free-standing world items,
+    // which stay where they are when equipped.
     private Transform holder;
     private Vector3 heldLocalPosition;
     private Quaternion heldLocalRotation;
@@ -52,6 +53,10 @@ public class Item : MonoBehaviour
         {
             itemName = gameObject.name;
         }
+
+        // Not equipped yet, so its function (e.g. GunAim / GunShoot) is off.
+        // A gun left sitting in the scene shouldn't aim or shoot until equipped.
+        SetOtherBehavioursEnabled(false);
     }
 
     public void Update()
@@ -67,26 +72,57 @@ public class Item : MonoBehaviour
     {
         InInventory = true;
 
+        // Items are stored unequipped; Equip() brings them into the holder's hand.
+        Unequip();
+    }
+
+    /// <summary>
+    /// Brings this stored item out into the player's hand. Items that started
+    /// as a child of something return to that spot; free-standing items attach
+    /// to <paramref name="fallbackHolder"/> (the player's hand/transform).
+    /// </summary>
+    public void Equip(Transform fallbackHolder = null)
+    {
+        if (!InInventory)
+        {
+            return;
+        }
+
+        IsEquipped = true;
+
         if (holder != null)
         {
-            // Back into the holder's hand, working again.
+            // Back into the spot it started in (its captured hand pose).
             transform.SetParent(holder);
             transform.localPosition = heldLocalPosition;
             transform.localRotation = heldLocalRotation;
-            SetOtherBehavioursEnabled(true);
-            gameObject.SetActive(true);
         }
-        else
+        else if (fallbackHolder != null)
         {
-            // Free-standing items just disappear from the world while stored.
-            gameObject.SetActive(false);
+            // Free-standing item: fix it to the player's hand at that origin.
+            transform.SetParent(fallbackHolder);
+            transform.localPosition = Vector3.zero;
+            transform.localRotation = Quaternion.identity;
         }
+
+        // Function turns on only while equipped, whether or not there's a hand.
+        SetOtherBehavioursEnabled(true);
+        gameObject.SetActive(true);
+    }
+
+    /// <summary>Puts this item back into storage (hidden, not functional).</summary>
+    public void Unequip()
+    {
+        IsEquipped = false;
+        SetOtherBehavioursEnabled(false);
+        gameObject.SetActive(false);
     }
 
     /// <summary>Called by the InventoryManager when this item is dropped into the world.</summary>
     public void Drop(Vector3 position)
     {
         InInventory = false;
+        IsEquipped = false;
         nextPickupTime = Time.time + pickupCooldown;
 
         transform.SetParent(null);
@@ -94,12 +130,9 @@ public class Item : MonoBehaviour
         transform.rotation = Quaternion.identity;
         gameObject.SetActive(true);
 
-        if (holder != null)
-        {
-            // Turn off the item's function (e.g. GunAim / GunShoot) while it
-            // lies on the ground.
-            SetOtherBehavioursEnabled(false);
-        }
+        // Turn off the item's function (e.g. GunAim / GunShoot) while it lies
+        // on the ground.
+        SetOtherBehavioursEnabled(false);
     }
 
     private void SetOtherBehavioursEnabled(bool enabled)

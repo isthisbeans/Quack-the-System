@@ -7,7 +7,7 @@ using UnityEngine.UI;
 /// Lives as a child of a Slot and can be dragged between slots with the mouse.
 /// Dragging it onto empty space (outside the UI) drops the item into the world.
 /// </summary>
-public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
 {
     [Tooltip("Name of the item this icon represents.")]
     public string itemName;
@@ -23,6 +23,7 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     private Canvas canvas;
     private InventoryManager inventoryManager;
+    private SlotContextMenu contextMenu;
 
     private void Awake()
     {
@@ -48,6 +49,25 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
         image.sprite = item.icon;
         image.preserveAspect = true;
+    }
+
+    /// <summary>Right-clicking the icon opens the equip/unequip popup.</summary>
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (eventData.button != PointerEventData.InputButton.Right)
+        {
+            return;
+        }
+
+        if (contextMenu == null)
+        {
+            contextMenu = FindFirstObjectByType<SlotContextMenu>(FindObjectsInactive.Include);
+        }
+
+        if (contextMenu != null)
+        {
+            contextMenu.Show(this, eventData.position);
+        }
     }
 
     public void OnBeginDrag(PointerEventData eventData)

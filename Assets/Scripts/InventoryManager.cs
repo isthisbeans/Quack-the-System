@@ -16,8 +16,17 @@ public class InventoryManager : MonoBehaviour
     [Tooltip("Offset from the player where dropped items land.")]
     [SerializeField] private Vector2 dropOffset = new Vector2(1f, 0f);
 
+    [Tooltip("Where equipped items attach, e.g. the player's hand. Leave empty to attach to the player itself.")]
+    [SerializeField] private Transform equipPoint;
+
     private Slot[] slots;
     private PlayerItemHandler player;
+
+    /// <summary>The icon of the currently equipped item (null when nothing is equipped).</summary>
+    public InventoryItem EquippedIcon { get; private set; }
+
+    /// <summary>True when some item is currently equipped.</summary>
+    public bool HasEquippedItem => EquippedIcon != null;
 
     private void Awake()
     {
@@ -26,11 +35,19 @@ public class InventoryManager : MonoBehaviour
 
     private void Start()
     {
+        // The first starting item (e.g. the gun) begins equipped in the
+        // player's hand; the rest are stored.
         foreach (Item item in startingItems)
         {
-            if (item != null)
+            if (item == null)
             {
-                AddItem(item);
+                continue;
+            }
+
+            InventoryItem icon = AddItem(item);
+            if (icon != null && !HasEquippedItem)
+            {
+                TryEquip(icon);
             }
         }
     }
@@ -47,16 +64,16 @@ public class InventoryManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Puts an item into the first empty slot.
-    /// Returns false when the inventory is full or the item is already stored.
+    /// Puts an item into the first empty slot and returns its icon.
+    /// Returns null when the inventory is full or the item is already stored.
     /// </summary>
-    public bool AddItem(Item item)
+    public InventoryItem AddItem(Item item)
     {
         EnsureInitialized();
 
         if (item.InInventory)
         {
-            return false;
+            return null;
         }
 
         foreach (Slot slot in slots)
@@ -67,15 +84,76 @@ public class InventoryManager : MonoBehaviour
             }
 
             GameObject icon = Instantiate(itemIconPrefab, slot.transform);
-            icon.GetComponent<InventoryItem>().SetItem(item);
+            InventoryItem inventoryItem = icon.GetComponent<InventoryItem>();
+            inventoryItem.SetItem(item);
             ((RectTransform)icon.transform).anchoredPosition = Vector2.zero;
             slot.currentItem = icon;
             item.PickUp();
-            return true;
+            return inventoryItem;
         }
 
         Debug.Log($"Inventory is full, could not add '{item.itemName}'.");
-        return false;
+        return null;
+    }
+
+    /// <summary>True when this icon's item is the one currently equipped.</summary>
+    public bool IsEquipped(InventoryItem icon)
+    {
+        return icon != null && EquippedIcon == icon;
+    }
+
+    /// <summary>
+    /// Equips the item behind this icon. Fails (returns false) when a
+    /// different item is already equipped — unequip that one first.
+    /// </summary>
+    public bool TryEquip(InventoryItem icon)
+    {
+        if (icon == null || icon.sourceItem == null)
+        {
+            return false;
+        }
+
+        if (HasEquippedItem && EquippedIcon != icon)
+        {
+            return false;
+        }
+
+        icon.sourceItem.Equip(GetEquipPoint());
+        EquippedIcon = icon;
+        return true;
+    }
+
+    // The transform equipped items attach to: the assigned equip point, or the
+    // player itself when none is set.
+    private Transform GetEquipPoint()
+    {
+        if (equipPoint != null)
+        {
+            return equipPoint;
+        }
+
+        if (player == null)
+        {
+            player = FindFirstObjectByType<PlayerItemHandler>();
+        }
+
+        return player != null ? player.transform : null;
+    }
+
+    /// <summary>Unequips this icon's item, putting it back into storage.</summary>
+    public void Unequip(InventoryItem icon)
+    {
+        if (icon == null || EquippedIcon != icon)
+        {
+            return;
+        }
+
+        if (icon.sourceItem != null)
+        {
+            icon.sourceItem.Unequip();
+        }
+
+        EquippedIcon = null;
     }
 
     /// <summary>Removes the icon from its slot and drops its item next to the player.</summary>
@@ -87,6 +165,11 @@ public class InventoryManager : MonoBehaviour
         }
 
         EnsureInitialized();
+
+        if (EquippedIcon == icon)
+        {
+            EquippedIcon = null;
+        }
 
         foreach (Slot slot in slots)
         {
@@ -111,38 +194,13 @@ public class InventoryManager : MonoBehaviour
     }
 
     /// <summary>
-    /// The icon the player should drop next: the held item (the gun in their
-    /// hand) if there is one, otherwise the first stored item. Null when empty.
+    /// The icon the player should drop next: only the equipped item can be
+    /// dropped. Null when nothing is equipped.
     /// </summary>
     public InventoryItem GetItemToDrop()
     {
         EnsureInitialized();
 
-        InventoryItem first = null;
-        foreach (Slot slot in slots)
-        {
-            if (slot.currentItem == null)
-            {
-                continue;
-            }
-
-            InventoryItem icon = slot.currentItem.GetComponent<InventoryItem>();
-            if (icon == null || icon.sourceItem == null)
-            {
-                continue;
-            }
-
-            if (icon.sourceItem.IsHeld)
-            {
-                return icon;
-            }
-
-            if (first == null)
-            {
-                first = icon;
-            }
-        }
-
-        return first;
+        return EquippedIcon;
     }
 }
