@@ -69,8 +69,10 @@ public class RobotFireAnimator : MonoBehaviour
         animator.SetFloat(inputYParam, dir.y);
         animator.SetBool(IsWalkingParam, moving);
 
-        // Enter attack mode while the player is inside the enemy's attack range.
-        animator.SetBool(attackModeParam, enemyFollow != null && enemyFollow.InAttackRange);
+        // Attack mode is on the whole time the robot is hunting the player (from when it
+        // notices them in follow range). Turning it on/off drives the activate/deactivate
+        // transitions; the robot only enters it once per activation, on the rising edge.
+        animator.SetBool(attackModeParam, enemyFollow != null && enemyFollow.IsAggroed);
 
         // Only remember facing while actually moving, so Idle keeps the last real direction.
         if (moving)

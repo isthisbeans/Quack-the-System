@@ -1,10 +1,12 @@
+using System.Threading.Tasks;
 using UnityEngine;
 
 /// <summary>
 /// Makes an enemy chase the player. The enemy becomes "aggroed" when the player comes
 /// within <see cref="followRange"/>, or when it gets hit (call <see cref="Aggro"/>, which
 /// <see cref="Target"/> does on damage). Once aggroed it keeps chasing even if the player
-/// runs back out of range, stopping only when it gets within <see cref="stopDistance"/>.
+/// runs back out of range, stopping only when the player enters its <see cref="attackRange"/>
+/// to switch into attack mode.
 ///
 /// A curious-but-not-yet-provoked enemy gives up: if it started chasing only because the
 /// player wandered close (never actually attacked), it loses interest and stops once the
@@ -19,11 +21,7 @@ public class EnemyFollow : MonoBehaviour
     [Tooltip("How far the player can be before the enemy notices and starts following.")]
     [SerializeField] private float followRange = 5f;
 
-    [Tooltip("How close the enemy gets before it stops, so it doesn't overlap the player.")]
-    [SerializeField] private float stopDistance = 0.75f;
-
-    [Tooltip("The player must be at least this close for the enemy to enter attack mode. " +
-             "Make it >= Stop Distance so the enemy actually stops to attack.")]
+    [Tooltip("The player must get this close for the enemy to stop and switch into attack mode.")]
     [SerializeField] private float attackRange = 1.5f;
 
     [Tooltip("A never-attacked enemy loses interest and stops chasing once the player gets " +
@@ -39,10 +37,18 @@ public class EnemyFollow : MonoBehaviour
     private bool aggroed;
 
     /// <summary>
-    /// True while the target is within <see cref="attackRange"/>. The animator driver
-    /// (<see cref="RobotFireAnimator"/>) reads this to switch the enemy into attack mode.
+    /// True while the target is within <see cref="attackRange"/>. Used internally to stop
+    /// moving so the robot holds still (idle) while its attack animation plays.
     /// </summary>
     public bool InAttackRange { get; private set; }
+
+    /// <summary>
+    /// True once the enemy has noticed the player (entered follow range) and is actively
+    /// hunting. The animator driver (<see cref="RobotFireAnimator"/>) reads this to turn on
+    /// attack mode — the robot activates when this flips true and deactivates when it flips
+    /// false. Mirrors <see cref="aggroed"/>.
+    /// </summary>
+    public bool IsAggroed => aggroed;
 
     // Once the enemy has actually been attacked it hunts the player forever and never
     // gives up, no matter how far they run.
@@ -89,8 +95,10 @@ public class EnemyFollow : MonoBehaviour
             aggroed = false;
         }
 
-        // Not chasing yet, or close enough already — hold position.
-        if (!aggroed || distance <= stopDistance)
+
+        // The only reason to stop is to attack: hold position once the player is in attack
+        // range so the robot stays put (idle) and its attack animation can play.
+        if (!aggroed || InAttackRange)
         {
             return;
         }
