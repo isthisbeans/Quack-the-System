@@ -1,9 +1,15 @@
+using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
 /// Fires a bullet prefab on left mouse click, in the direction the gun is aiming.
 /// Attach this to the same gun GameObject that has <see cref="GunAim"/>.
+///
+/// The gun holds a magazine of <see cref="magazineSize"/> bullets: each shot uses one,
+/// firing stops at zero, and the player presses <see cref="reloadKey"/> (R) to refill.
+/// <see cref="AmmoUI"/> listens to <see cref="OnAmmoChanged"/> to draw the bullets.
 /// </summary>
 public class GunShoot : MonoBehaviour
 {
@@ -19,7 +25,34 @@ public class GunShoot : MonoBehaviour
     [Tooltip("Minimum seconds between shots.")]
     [SerializeField] private float fireCooldown = 0.15f;
 
+    [Header("Ammo")]
+    [Tooltip("Bullets in a full magazine.")]
+    [SerializeField] private int magazineSize = 5;
+
+    [Tooltip("Seconds it takes to reload a full magazine.")]
+    [SerializeField] private float reloadTime = 1f;
+
+    [Tooltip("Key that reloads the magazine.")]
+    [SerializeField] private Key reloadKey = Key.R;
+
+    /// <summary>Bullets in a full magazine.</summary>
+    public int MagazineSize => magazineSize;
+
+    /// <summary>Bullets left in the current magazine.</summary>
+    public int CurrentAmmo { get; private set; }
+
+    /// <summary>True while a reload is in progress (can't fire).</summary>
+    public bool IsReloading { get; private set; }
+
+    /// <summary>Raised whenever the ammo count or reload state changes.</summary>
+    public event Action OnAmmoChanged;
+
     private float nextFireTime;
+
+    private void Awake()
+    {
+        CurrentAmmo = magazineSize;
+    }
 
     private void Update()
     {
@@ -28,17 +61,45 @@ public class GunShoot : MonoBehaviour
             return;
         }
 
-        // Don't shoot while the menu is open (clicks belong to the UI).
+        // Don't shoot or reload while the menu is open (input belongs to the UI).
         if (MenuController.IsMenuOpen)
         {
             return;
         }
 
-        if (Mouse.current.leftButton.wasPressedThisFrame && Time.time >= nextFireTime )
+        if (Keyboard.current != null && Keyboard.current[reloadKey].wasPressedThisFrame)
+        {
+            StartReload();
+        }
+
+        if (Mouse.current.leftButton.wasPressedThisFrame && Time.time >= nextFireTime
+            && !IsReloading && CurrentAmmo > 0)
         {
             Shoot();
             nextFireTime = Time.time + fireCooldown;
         }
+    }
+
+    /// <summary>Begin reloading, unless already reloading or the magazine is already full.</summary>
+    public void StartReload()
+    {
+        if (IsReloading || CurrentAmmo >= magazineSize)
+        {
+            return;
+        }
+        StartCoroutine(ReloadRoutine());
+    }
+
+    private IEnumerator ReloadRoutine()
+    {
+        IsReloading = true;
+        OnAmmoChanged?.Invoke();
+
+        yield return new WaitForSeconds(reloadTime);
+
+        CurrentAmmo = magazineSize;
+        IsReloading = false;
+        OnAmmoChanged?.Invoke();
     }
 
     private void Shoot()
@@ -65,5 +126,8 @@ public class GunShoot : MonoBehaviour
         {
             rb.linearVelocity = dir * bulletSpeed;
         }
+
+        CurrentAmmo--;
+        OnAmmoChanged?.Invoke();
     }
 }

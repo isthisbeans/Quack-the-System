@@ -280,6 +280,7 @@ GameObject:
   - component: {fileID: 104127417}
   - component: {fileID: 104127419}
   - component: {fileID: 104127420}
+  - component: {fileID: 104127421}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -678,6 +679,22 @@ MonoBehaviour:
   heartSize: 60
   spacing: 6
   padding: {x: 20, y: 20}
+--- !u!114 &104127421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104127408}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46f9f59b51ac47b6ae53a2e178089442, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  gun: {fileID: 0}
+  countFont: {fileID: 11400000, guid: 88c0d5410205df24f9c8df046286773c, type: 2}
+  fontSize: 48
+  padding: {x: 20, y: 95}
 --- !u!114 &104127419
 MonoBehaviour:
   m_ObjectHideFlags: 0
