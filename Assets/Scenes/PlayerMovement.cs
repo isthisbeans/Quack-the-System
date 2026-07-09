@@ -19,6 +19,34 @@ public class PlayerMovement : MonoBehaviour
     private Vector2 lastMoveDir = Vector2.down;
     private bool isDashing;
     private bool canDash = true;
+    private bool movementLocked;
+
+    /// <summary>The direction the duck is facing (last direction it moved in).</summary>
+    public Vector2 FacingDirection => lastMoveDir;
+
+    /// <summary>
+    /// Freeze the player in place for cutscenes. Input is still tracked while locked so
+    /// movement resumes naturally when unlocked.
+    /// </summary>
+    public void SetMovementLocked(bool locked)
+    {
+        movementLocked = locked;
+
+        if (locked)
+        {
+            rb.linearVelocity = Vector2.zero;
+            animator.SetBool("isWalking", false);
+            animator.SetFloat("LastInputX", lastMoveDir.x);
+            animator.SetFloat("LastInputY", lastMoveDir.y);
+        }
+        else
+        {
+            // Re-sync the animator in case the player kept holding a direction.
+            animator.SetBool("isWalking", moveInput.sqrMagnitude > 0.01f);
+            animator.SetFloat("InputX", moveInput.x);
+            animator.SetFloat("InputY", moveInput.y);
+        }
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -38,6 +66,12 @@ public class PlayerMovement : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (movementLocked)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
         // While dashing the dash coroutine drives the velocity, so don't override it here.
         if (!isDashing)
         {
@@ -46,18 +80,27 @@ public class PlayerMovement : MonoBehaviour
     }
 
     public void Move(InputAction.CallbackContext context){
-        animator.SetBool("isWalking", true);
-
-        if (context.canceled)
+        // While locked, keep tracking input (so movement resumes correctly on unlock)
+        // but leave the animator alone so the duck stays frozen in place.
+        if (!movementLocked)
         {
-            animator.SetBool("isWalking", false);
-            animator.SetFloat("LastInputX", moveInput.x);
-            animator.SetFloat("LastInputY", moveInput.y);
+            animator.SetBool("isWalking", true);
+
+            if (context.canceled)
+            {
+                animator.SetBool("isWalking", false);
+                animator.SetFloat("LastInputX", moveInput.x);
+                animator.SetFloat("LastInputY", moveInput.y);
+            }
         }
 
         moveInput = context.ReadValue<Vector2>();
-        animator.SetFloat("InputX", moveInput.x);
-        animator.SetFloat("InputY", moveInput.y);
+
+        if (!movementLocked)
+        {
+            animator.SetFloat("InputX", moveInput.x);
+            animator.SetFloat("InputY", moveInput.y);
+        }
 
         // Remember the latest direction we were actually moving in so we can dash that way.
         if (moveInput.sqrMagnitude > 0.01f)
@@ -67,7 +110,7 @@ public class PlayerMovement : MonoBehaviour
     }
 
     public void Dash(InputAction.CallbackContext context){
-        if (context.performed && canDash && !isDashing)
+        if (context.performed && canDash && !isDashing && !movementLocked)
         {
             StartCoroutine(DashRoutine());
         }
