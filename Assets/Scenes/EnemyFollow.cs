@@ -22,6 +22,10 @@ public class EnemyFollow : MonoBehaviour
     [Tooltip("How close the enemy gets before it stops, so it doesn't overlap the player.")]
     [SerializeField] private float stopDistance = 0.75f;
 
+    [Tooltip("The player must be at least this close for the enemy to enter attack mode. " +
+             "Make it >= Stop Distance so the enemy actually stops to attack.")]
+    [SerializeField] private float attackRange = 1.5f;
+
     [Tooltip("A never-attacked enemy loses interest and stops chasing once the player gets " +
              "this far away. Should be larger than Follow Range. Ignored once the enemy is hit.")]
     [SerializeField] private float giveUpRange = 8f;
@@ -33,6 +37,12 @@ public class EnemyFollow : MonoBehaviour
     [SerializeField] private Transform target;
 
     private bool aggroed;
+
+    /// <summary>
+    /// True while the target is within <see cref="attackRange"/>. The animator driver
+    /// (<see cref="RobotFireAnimator"/>) reads this to switch the enemy into attack mode.
+    /// </summary>
+    public bool InAttackRange { get; private set; }
 
     // Once the enemy has actually been attacked it hunts the player forever and never
     // gives up, no matter how far they run.
@@ -55,11 +65,15 @@ public class EnemyFollow : MonoBehaviour
     {
         if (target == null)
         {
+            InAttackRange = false;
             return;
         }
 
         Vector2 toTarget = (Vector2)target.position - (Vector2)transform.position;
         float distance = toTarget.magnitude;
+
+        // Close enough to attack — the animator driver reads this to enter attack mode.
+        InAttackRange = distance <= attackRange;
 
         // Notice the player once they wander into range.
         if (!aggroed && distance <= followRange)
@@ -103,5 +117,8 @@ public class EnemyFollow : MonoBehaviour
 
         Gizmos.color = new Color(1f, 0.5f, 0f); // orange
         Gizmos.DrawWireSphere(transform.position, giveUpRange);
+
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(transform.position, attackRange);
     }
 }

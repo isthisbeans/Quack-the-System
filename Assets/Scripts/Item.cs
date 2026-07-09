@@ -61,10 +61,18 @@ public class Item : MonoBehaviour
 
     public void Update()
     {
+        // While equipped, GunAim owns the sorting order so it can draw the gun in
+        // front of / behind the player based on aim. Don't fight it — only pin the
+        // resting order while the item is sitting out in the world.
+        if (IsEquipped)
+        {
+            return;
+        }
+
         if (Sprite.sortingOrder != 1)
         {
             Sprite.sortingOrder = 1;
-        }       
+        }
     }
 
     /// <summary>Called by the InventoryManager when this item enters a slot.</summary>
