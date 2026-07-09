@@ -38,7 +38,12 @@ public class PlayerItemHandler : MonoBehaviour
         Item item = other.GetComponent<Item>();
         if (item != null && item.CanBePickedUp && inventory != null)
         {
-            inventory.AddItem(item);
+            // Auto-equip on pickup, swapping out whatever's currently held.
+            InventoryItem icon = inventory.AddItem(item);
+            if (icon != null)
+            {
+                inventory.EquipReplacing(icon);
+            }
         }
     }
 

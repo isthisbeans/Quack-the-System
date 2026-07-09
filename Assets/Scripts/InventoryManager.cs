@@ -123,6 +123,25 @@ public class InventoryManager : MonoBehaviour
         return true;
     }
 
+    /// <summary>
+    /// Equips this icon, swapping out whatever is currently held first. Used when
+    /// picking an item up so it goes straight into the player's hand.
+    /// </summary>
+    public void EquipReplacing(InventoryItem icon)
+    {
+        if (icon == null || icon.sourceItem == null)
+        {
+            return;
+        }
+
+        if (HasEquippedItem && EquippedIcon != icon)
+        {
+            Unequip(EquippedIcon);
+        }
+
+        TryEquip(icon);
+    }
+
     // The transform equipped items attach to: the assigned equip point, or the
     // player itself when none is set.
     private Transform GetEquipPoint()
