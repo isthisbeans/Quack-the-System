@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -20,6 +21,18 @@ public class Target : MonoBehaviour
 
     [Tooltip("How long the hit flash lasts, in seconds.")]
     [SerializeField] private float hitFlashDuration = 0.08f;
+
+    /// <summary>Maximum health this target starts with.</summary>
+    public float MaxHealth => maxHealth;
+
+    /// <summary>Health remaining right now.</summary>
+    public float CurrentHealth => health;
+
+    /// <summary>Raised whenever the health value changes (e.g. for health bars).</summary>
+    public event Action OnHealthChanged;
+
+    /// <summary>Raised once when health reaches zero, just before the target is destroyed.</summary>
+    public event Action OnDied;
 
     private float health;
     private SpriteRenderer spriteRenderer;
@@ -69,7 +82,8 @@ public class Target : MonoBehaviour
             follow.Aggro();
         }
 
-        health -= amount;
+        health = Mathf.Max(0f, health - amount);
+        OnHealthChanged?.Invoke();
 
         if (health <= 0f)
         {
@@ -104,6 +118,8 @@ public class Target : MonoBehaviour
 
     private void Die()
     {
+        OnDied?.Invoke();
+
         if (deathEffect != null)
         {
             Instantiate(deathEffect, transform.position, Quaternion.identity);

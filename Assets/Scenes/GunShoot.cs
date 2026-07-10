@@ -61,8 +61,9 @@ public class GunShoot : MonoBehaviour
             return;
         }
 
-        // Don't shoot or reload while the menu is open (input belongs to the UI).
-        if (MenuController.IsMenuOpen)
+        // Don't shoot or reload while the menu or death screen is open (input belongs
+        // to the UI — clicking Retry shouldn't also fire the gun).
+        if (MenuController.IsMenuOpen || DeathUI.IsDeathScreenOpen)
         {
             return;
         }
