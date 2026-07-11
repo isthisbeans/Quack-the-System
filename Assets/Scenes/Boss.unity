@@ -760,6 +760,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeathUI
   deathCanvas: {fileID: 1775485145}
+  messageText: {fileID: 0}
+  messageFontSize: 62
+  messageBoxSize: {x: 1600, y: 220}
   retryButton: {fileID: 287632777}
   exitButton: {fileID: 354686214}
   exitSceneName: LevelSelect
