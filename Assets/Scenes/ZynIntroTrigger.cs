@@ -57,6 +57,11 @@ public class ZynIntroTrigger : MonoBehaviour
         "I'm Zyn, your assistant robot. I'll be tagging along from here.",
     };
 
+    // The trigger currently in charge of Zyn. A new walk-in claims ownership, telling any
+    // older trigger still waiting for its conversation to stand down — otherwise the
+    // oldest trigger would win the F press and play its own (stale) dialogue.
+    private static ZynIntroTrigger activeTrigger;
+
     private PlayerMovement player;
     private SpriteRenderer zynRenderer;
     private bool triggered;
@@ -99,6 +104,8 @@ public class ZynIntroTrigger : MonoBehaviour
 
     private IEnumerator PlayIntro()
     {
+        activeTrigger = this;
+
         player.SetMovementLocked(true);
 
         // Zyn stops one step in front of wherever the player is facing.
@@ -157,6 +164,12 @@ public class ZynIntroTrigger : MonoBehaviour
 
         while (true)
         {
+            // Another trigger has summoned Zyn since — its dialogue takes over, ours is done.
+            if (activeTrigger != this)
+            {
+                yield break;
+            }
+
             bool inRange = Vector2.Distance(player.transform.position, zyn.position) <= interactRange;
             bool dialogueActive = DialogueManager.Instance.IsDialogueActive;
             bool canInteract = inRange && !dialogueActive;
@@ -210,6 +223,20 @@ public class ZynIntroTrigger : MonoBehaviour
 
         zyn.gameObject.SetActive(false);
         player.SetMovementLocked(false);
+
+        if (activeTrigger == this)
+        {
+            activeTrigger = null;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        // Don't let a stale owner leak into the next scene (statics survive scene loads).
+        if (activeTrigger == this)
+        {
+            activeTrigger = null;
+        }
     }
 
     // Same key the dialogue box itself uses to advance (F by default).
