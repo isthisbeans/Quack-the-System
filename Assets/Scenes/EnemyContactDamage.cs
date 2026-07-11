@@ -17,6 +17,9 @@ public class EnemyContactDamage : MonoBehaviour
     [Tooltip("How close (in world units, center to center) counts as touching the player.")]
     [SerializeField] private float damageRange = 1f;
 
+    /// <summary>Touch distance, exposed so <see cref="RobotRedBrain"/> can tell when a hit lands.</summary>
+    public float DamageRange => damageRange;
+
     private Transform target;
     private PlayerHealth playerHealth;
 

@@ -3370,6 +3370,7 @@ GameObject:
   - component: {fileID: 740753467}
   - component: {fileID: 740753474}
   - component: {fileID: 740753475}
+  - component: {fileID: 740753476}
   m_Layer: 0
   m_Name: robotFire
   m_TagString: Untagged
@@ -3604,14 +3605,42 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RobotFireShoot
   bulletSprite: {fileID: -6607481912129624618, guid: 0eb0f0f3b835ea948a4d05e75e312f5b, type: 3}
-  attackRange: 7
-  fireCooldown: 1.5
+  attackRange: 6
+  fireCooldown: 2
   bulletSpeed: 6
   damage: 0.5
   hitRadius: 0.4
   bulletLifetime: 3
   bulletScale: 2
   muzzleDistance: 0.5
+--- !u!114 &740753476
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 740753466}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d131538fa6012a9f090e29c1a186ebfa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RobotFireBrain
+  observeDuration: 3
+  observeRange: 6
+  observeCooldownMultiplier: 2
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 51
+  analyzeDuration: 1.5
+  analyzeText: Analyzing...
+  adaptedText: Adapted!
+  adaptedTextDuration: 1.2
+  adaptCooldownMultiplier: 0.5
+  predictionStrength: 0.75
+  preferredDistance: 3.5
+  distanceDeadzone: 0.5
+  adaptMoveSpeed: 2
+  strafeSwitchTime: 1.25
 --- !u!1001 &854852995
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6059,6 +6088,7 @@ GameObject:
   - component: {fileID: 1846946639}
   - component: {fileID: 1846946640}
   - component: {fileID: 1846946641}
+  - component: {fileID: 1846946642}
   m_Layer: 0
   m_Name: robotRed
   m_TagString: Untagged
@@ -6161,7 +6191,7 @@ Transform:
   m_GameObject: {fileID: 1846946633}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 8.92, y: 1.98, z: 0}
+  m_LocalPosition: {x: -4.51, y: 9.95, z: 0}
   m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6273,6 +6303,27 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1846946642
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1846946633}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc444c5122f112c19bf134e9a363125d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RobotRedBrain
+  analyzeDuration: 1.5
+  analyzeText: Analyzing...
+  adaptedText: Adapted!
+  adaptedTextDuration: 1.2
+  adaptMoveSpeed: 3
+  retreatDistance: 3
+  dodgeRadius: 4
+  dodgeClearance: 0.75
+  dodgeSpeed: 4.5
 --- !u!1 &1870318674
 GameObject:
   m_ObjectHideFlags: 0

@@ -51,6 +51,12 @@ public class DialogueManager : MonoBehaviour
     [Tooltip("Freeze the player while dialogue is on screen.")]
     [SerializeField] private bool lockPlayerDuringDialogue = true;
 
+    [Header("Game")]
+    [Tooltip("Pause the whole game (Time.timeScale = 0) while dialogue is on screen, so " +
+             "enemies, bullets and timers all freeze. The dialogue itself keeps running " +
+             "on unscaled time.")]
+    [SerializeField] private bool pauseGameDuringDialogue = true;
+
     private static DialogueManager instance;
 
     /// <summary>The dialogue manager in the scene, created automatically if missing.</summary>
@@ -73,6 +79,12 @@ public class DialogueManager : MonoBehaviour
     /// <summary>True while a dialogue is on screen.</summary>
     public bool IsDialogueActive { get; private set; }
 
+    /// <summary>
+    /// Static version of <see cref="IsDialogueActive"/> that doesn't create a manager
+    /// just to answer "no". For guards like "don't shoot while a dialogue is open".
+    /// </summary>
+    public static bool IsAnyDialogueActive => instance != null && instance.IsDialogueActive;
+
     /// <summary>The interact key, so triggers can listen for the same key the box uses.</summary>
     public Key AdvanceKey => advanceKey;
 
@@ -80,6 +92,10 @@ public class DialogueManager : MonoBehaviour
     private TextMeshProUGUI speakerText;
     private TextMeshProUGUI bodyText;
     private TextMeshProUGUI continueHint;
+
+    // True while THIS manager holds the game paused, so it never stomps on a pause it
+    // doesn't own (death screen, level-complete overlay) and always undoes its own.
+    private bool pausedGame;
 
     private void Awake()
     {
@@ -114,6 +130,14 @@ public class DialogueManager : MonoBehaviour
     private IEnumerator RunDialogue(string speaker, string[] lines, Action onFinished)
     {
         IsDialogueActive = true;
+
+        // Freeze the world: enemies, bullets and anything driven by scaled time stop
+        // while the box is open. The dialogue itself runs on unscaled time below.
+        if (pauseGameDuringDialogue)
+        {
+            Time.timeScale = 0f;
+            pausedGame = true;
+        }
 
         // Skip a frame so the key press that STARTED the dialogue (e.g. interacting with
         // a DialogueTrigger) isn't also read as "skip the first line".
@@ -154,7 +178,8 @@ public class DialogueManager : MonoBehaviour
                     break;
                 }
 
-                visible += charactersPerSecond * Time.deltaTime;
+                // Unscaled so the typewriter keeps ticking while the game is paused.
+                visible += charactersPerSecond * Time.unscaledDeltaTime;
                 bodyText.maxVisibleCharacters = Mathf.Min(line.Length, Mathf.FloorToInt(visible));
                 yield return null;
             }
@@ -173,12 +198,29 @@ public class DialogueManager : MonoBehaviour
         panel.SetActive(false);
         IsDialogueActive = false;
 
+        if (pausedGame)
+        {
+            Time.timeScale = 1f;
+            pausedGame = false;
+        }
+
         if (player != null)
         {
             player.SetMovementLocked(false);
         }
 
         onFinished?.Invoke();
+    }
+
+    private void OnDestroy()
+    {
+        // Never leave the game frozen if the manager is destroyed mid-dialogue
+        // (scene change, quitting to menu).
+        if (pausedGame)
+        {
+            Time.timeScale = 1f;
+            pausedGame = false;
+        }
     }
 
     // The interact key, Space or Enter. Deliberately no mouse button: left click fires the gun.

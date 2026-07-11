@@ -44,6 +44,28 @@ public class RobotFireShoot : MonoBehaviour
     private float nextFireTime;
     private SpriteRenderer ownRenderer;
 
+    /// <summary>
+    /// Scales the time between shots. 1 = normal, 2 = twice as slow, 0.5 = twice as fast.
+    /// <see cref="RobotFireBrain"/> uses this to shoot slowly while observing and faster
+    /// once adapted. Without a brain it stays at 1 and behaves exactly as before.
+    /// </summary>
+    public float CooldownMultiplier { get; set; } = 1f;
+
+    /// <summary>
+    /// While true the robot holds fire (e.g. during the "Analyzing..." pause, or when a
+    /// wall blocks line of sight). The range check still uses the player's real position.
+    /// </summary>
+    public bool ShootingPaused { get; set; }
+
+    /// <summary>
+    /// When set, bullets are aimed at this point instead of straight at the player.
+    /// <see cref="RobotFireBrain"/> sets it to a predicted position once adapted.
+    /// </summary>
+    public Vector2? AimPointOverride { get; set; }
+
+    /// <summary>Bullet travel speed, exposed so the brain can compute lead time.</summary>
+    public float BulletSpeed => bulletSpeed;
+
     private void Start()
     {
         // Only the player has a PlayerMovement, so this reliably finds them.
@@ -69,17 +91,23 @@ public class RobotFireShoot : MonoBehaviour
             return;
         }
 
+        if (ShootingPaused)
+        {
+            return;
+        }
+
         float distance = Vector2.Distance(transform.position, target.position);
         if (distance <= attackRange && Time.time >= nextFireTime)
         {
             Shoot();
-            nextFireTime = Time.time + fireCooldown;
+            nextFireTime = Time.time + fireCooldown * Mathf.Max(0.05f, CooldownMultiplier);
         }
     }
 
     private void Shoot()
     {
-        Vector2 dir = ((Vector2)target.position - (Vector2)transform.position).normalized;
+        Vector2 aimPoint = AimPointOverride ?? (Vector2)target.position;
+        Vector2 dir = (aimPoint - (Vector2)transform.position).normalized;
         Vector3 spawnPos = transform.position + (Vector3)(dir * muzzleDistance);
 
         var bulletObject = new GameObject("EnemyBullet");

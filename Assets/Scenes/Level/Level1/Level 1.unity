@@ -1547,6 +1547,7 @@ MonoBehaviour:
   interactRange: 1.5
   dialogueLines:
   - There's no pathway here.Why are we even here?
+  alwaysShowTileGizmo: 1
 --- !u!4 &235643583
 Transform:
   m_ObjectHideFlags: 0
@@ -1557,7 +1558,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 3.48, y: 16.27, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 17.801863, y: 2.4554875, z: 2.4554875}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -2865,6 +2866,7 @@ MonoBehaviour:
   interactRange: 1.5
   dialogueLines:
   - Going South is very dangerous. I almost ended myself. Be aware.
+  alwaysShowTileGizmo: 1
 --- !u!4 &375450162
 Transform:
   m_ObjectHideFlags: 0
@@ -16346,6 +16348,7 @@ GameObject:
   - component: {fileID: 740753467}
   - component: {fileID: 740753474}
   - component: {fileID: 740753475}
+  - component: {fileID: 740753476}
   m_Layer: 0
   m_Name: robotFire
   m_TagString: Untagged
@@ -16588,6 +16591,34 @@ MonoBehaviour:
   bulletLifetime: 3
   bulletScale: 2
   muzzleDistance: 0.5
+--- !u!114 &740753476
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 740753466}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d131538fa6012a9f090e29c1a186ebfa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RobotFireBrain
+  observeDuration: 4
+  observeRange: 7
+  observeCooldownMultiplier: 2
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 4294967291
+  analyzeDuration: 1.5
+  analyzeText: Analyzing...
+  adaptedText: Adapted!
+  adaptedTextDuration: 1.2
+  adaptCooldownMultiplier: 0.5
+  predictionStrength: 0.75
+  preferredDistance: 3.5
+  distanceDeadzone: 0.5
+  adaptMoveSpeed: 3
+  strafeSwitchTime: 1.25
 --- !u!1001 &854852995
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17115,6 +17146,7 @@ GameObject:
   - component: {fileID: 1012757483}
   - component: {fileID: 1012757482}
   - component: {fileID: 1012757481}
+  - component: {fileID: 1012757490}
   m_Layer: 0
   m_Name: robotFire (2)
   m_TagString: Untagged
@@ -17357,6 +17389,34 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1012757490
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1012757480}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d131538fa6012a9f090e29c1a186ebfa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RobotFireBrain
+  observeDuration: 4
+  observeRange: 7
+  observeCooldownMultiplier: 2
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 4294967291
+  analyzeDuration: 1.5
+  analyzeText: Analyzing...
+  adaptedText: Adapted!
+  adaptedTextDuration: 1.2
+  adaptCooldownMultiplier: 0.5
+  predictionStrength: 0.75
+  preferredDistance: 3.5
+  distanceDeadzone: 0.5
+  adaptMoveSpeed: 3
+  strafeSwitchTime: 1.25
 --- !u!1 &1017483609
 GameObject:
   m_ObjectHideFlags: 0
@@ -19213,6 +19273,7 @@ MonoBehaviour:
   dialogueLines:
   - Beep! Systems online.
   - I'm Zyn, your assistant robot. I'll be tagging along from here.
+  alwaysShowTileGizmo: 1
 --- !u!4 &1434524862
 Transform:
   m_ObjectHideFlags: 0
@@ -20140,6 +20201,7 @@ GameObject:
   - component: {fileID: 1846946637}
   - component: {fileID: 1846946639}
   - component: {fileID: 1846946640}
+  - component: {fileID: 1846946641}
   m_Layer: 0
   m_Name: robotRed
   m_TagString: Untagged
@@ -20332,6 +20394,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyContactDamage
   damage: 0.5
   damageRange: 1.5
+--- !u!114 &1846946641
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1846946633}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc444c5122f112c19bf134e9a363125d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RobotRedBrain
+  analyzeDuration: 1.5
+  analyzeText: Analyzing...
+  adaptedText: Adapted!
+  adaptedTextDuration: 1.2
+  adaptMoveSpeed: 3
+  retreatDistance: 3
+  dodgeRadius: 4
+  dodgeClearance: 0.75
+  dodgeSpeed: 4.5
 --- !u!1 &1870318674
 GameObject:
   m_ObjectHideFlags: 0
@@ -103794,6 +103877,7 @@ GameObject:
   - component: {fileID: 1964127430}
   - component: {fileID: 1964127429}
   - component: {fileID: 1964127428}
+  - component: {fileID: 1964127437}
   m_Layer: 0
   m_Name: robotFire (1)
   m_TagString: Untagged
@@ -104036,6 +104120,34 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1964127437
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1964127427}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d131538fa6012a9f090e29c1a186ebfa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RobotFireBrain
+  observeDuration: 4
+  observeRange: 7
+  observeCooldownMultiplier: 2
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 4294967291
+  analyzeDuration: 1.5
+  analyzeText: Analyzing...
+  adaptedText: Adapted!
+  adaptedTextDuration: 1.2
+  adaptCooldownMultiplier: 0.5
+  predictionStrength: 0.75
+  preferredDistance: 3.5
+  distanceDeadzone: 0.5
+  adaptMoveSpeed: 3
+  strafeSwitchTime: 1.25
 --- !u!1 &1979555821
 GameObject:
   m_ObjectHideFlags: 0
