@@ -559,7 +559,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelNodeButton
   levelIndex: 0
-  sceneName: SampleScene
+  sceneName: Level 1
   unlockedColor: {r: 1, g: 1, b: 1, a: 1}
   lockedColor: {r: 0.35, g: 0.35, b: 0.35, a: 1}
   unlockedLabelColor: {r: 1, g: 1, b: 1, a: 1}

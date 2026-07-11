@@ -55,11 +55,13 @@ public class AmmoUI : MonoBehaviour
 
     private void Update()
     {
-        // Show the ammo only while the gun is being held — and never over the death
-        // screen, which would otherwise be undone the frame after it hides all UI.
+        // Show the ammo only while the gun is being held — and never over the death or
+        // level finished screens, which would otherwise be undone the frame after they
+        // hide all UI.
         if (canvasObject != null)
         {
-            bool held = gun != null && gun.isActiveAndEnabled && !DeathUI.IsDeathScreenOpen;
+            bool held = gun != null && gun.isActiveAndEnabled &&
+                        !DeathUI.IsDeathScreenOpen && !LevelExitDoor.IsLevelFinishedOpen;
             if (canvasObject.activeSelf != held)
             {
                 canvasObject.SetActive(held);
