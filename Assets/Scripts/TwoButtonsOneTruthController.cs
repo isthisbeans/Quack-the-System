@@ -25,6 +25,29 @@ using UnityEngine.UI;
 /// </summary>
 public class TwoButtonsOneTruthController : MonoBehaviour
 {
+    /// <summary>
+    /// True while a quiz session is on screen. Gameplay input (like <see cref="GunShoot"/>)
+    /// checks this so clicking the answer buttons doesn't also fire the gun.
+    /// </summary>
+    public static bool IsSessionOpen { get; private set; }
+
+    /// <summary>
+    /// Spawns the quiz as an overlay in the current scene (the UI is built at runtime).
+    /// <paramref name="rounds"/> = 0 plays the whole claim pool. When the player presses
+    /// CONTINUE on the score summary the overlay destroys itself and
+    /// <paramref name="onCompleted"/> runs.
+    /// </summary>
+    public static TwoButtonsOneTruthController Launch(int rounds, System.Action onCompleted)
+    {
+        var go = new GameObject("TwoButtonsOneTruth");
+        go.SetActive(false); // hold Awake until the fields below are set
+        var controller = go.AddComponent<TwoButtonsOneTruthController>();
+        controller.roundLimit = rounds;
+        controller.onCompleted = onCompleted;
+        go.SetActive(true);
+        return controller;
+    }
+
     [System.Serializable]
     public class ClaimData
     {
@@ -105,11 +128,24 @@ public class TwoButtonsOneTruthController : MonoBehaviour
     private int score;
     private int correctCount;
 
+    // Set via Launch(): runs when the player presses CONTINUE on the score summary.
+    private System.Action onCompleted;
+    private bool summaryShown;
+
     private void Awake()
     {
+        IsSessionOpen = true;
+
         if (claims == null || claims.Count == 0)
         {
             claims = BuildDefaultClaims();
+        }
+
+        // When spawned via Launch() nothing wires the font, so fall back to the same
+        // pixel font DialogueManager uses (it lives in Resources).
+        if (cyberFont == null)
+        {
+            cyberFont = Resources.Load<TMP_FontAsset>("BoldPixels SDF");
         }
 
         // If any core reference is missing, build the whole UI so the scene "just works".
@@ -229,9 +265,24 @@ public class TwoButtonsOneTruthController : MonoBehaviour
 
     private void OnNextPressed()
     {
+        // On the summary screen the same button reads CONTINUE and closes the session.
+        if (summaryShown)
+        {
+            var callback = onCompleted;
+            onCompleted = null;
+            Destroy(gameObject); // takes the runtime-built canvas (a child) with it
+            callback?.Invoke();
+            return;
+        }
+
         // Ignore Next until the current claim has actually been answered.
         if (!answered) return;
         advanceRequested = true;
+    }
+
+    private void OnDestroy()
+    {
+        IsSessionOpen = false;
     }
 
     private void Resolve(bool playerSaidReal)
@@ -388,6 +439,14 @@ public class TwoButtonsOneTruthController : MonoBehaviour
             explanationLabel.text =
                 "AI is a helpful tool — but it runs best in small doses.\n" +
                 "Leaning on it for everything dulls the skills, effort, and real connections that keep you sharp.";
+        }
+
+        // Launched from a level: let the player close the overlay and hand back control.
+        if (onCompleted != null)
+        {
+            summaryShown = true;
+            SetNextLabel("CONTINUE >");
+            SetNextVisible(true);
         }
     }
 

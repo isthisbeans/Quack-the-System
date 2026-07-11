@@ -86,12 +86,13 @@ public class DialogueTrigger : MonoBehaviour
 
         if (highlight != null)
         {
-            // Interact mode: the question mark shows whenever a conversation is available
-            // as a "talk to me" beacon, the outline only while the player is close enough,
-            // and the interact key starts the conversation.
-            bool available = !spent && !DialogueManager.Instance.IsDialogueActive;
-            bool canInteract = inside && available;
-            highlight.SetShown(canInteract, available);
+            // Interact mode: the question mark shows as a "talk to me" beacon and the
+            // outline while the player is close enough — but only until the conversation
+            // has been seen once. After that both disappear for good, even if the
+            // dialogue itself is repeatable (one-shot off).
+            bool beacon = !hasPlayed && !DialogueManager.Instance.IsDialogueActive;
+            bool canInteract = inside && !spent && !DialogueManager.Instance.IsDialogueActive;
+            highlight.SetShown(inside && beacon, beacon);
 
             if (canInteract && InteractPressed())
             {

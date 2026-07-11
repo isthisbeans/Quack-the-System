@@ -65,6 +65,31 @@ public class LevelExitDoor : MonoBehaviour
              "the key from.")]
     [SerializeField] private Key fallbackInteractKey = Key.F;
 
+    [Header("Authorization gate")]
+    [Tooltip("Optional. Found in the scene automatically if left empty. While its quiz " +
+             "hasn't been completed the door refuses to open and the gate lines play " +
+             "instead. Levels without a Broken Robot are unaffected.")]
+    [SerializeField] private BrokenRobotVerification verification;
+
+    [Tooltip("Optional. Found in the scene automatically if left empty. Used to make " +
+             "Zyn walk in and deliver the gate lines; without one the lines show as a " +
+             "plain dialogue box.")]
+    [SerializeField] private ZynIntroTrigger zynTrigger;
+
+    [Tooltip("Name shown in the dialogue box when the door refuses to open without a " +
+             "Zyn trigger to summon (with one, its own speaker name is used).")]
+    [SerializeField] private string gateSpeakerName = "Zyn";
+
+    [Tooltip("What is said when the player tries the door before completing the quiz, " +
+             "one entry per box.")]
+    [TextArea(2, 4)]
+    [SerializeField] private string[] gateLines =
+    {
+        "Stop.",
+        "Your authorization is incomplete.",
+        "Someone nearby has information you require. Find them first.",
+    };
+
     /// <summary>
     /// True while the level finished screen is showing. Self-managing UI (like
     /// <see cref="AmmoUI"/>) and gameplay input (like <see cref="GunShoot"/>) check this
@@ -74,6 +99,7 @@ public class LevelExitDoor : MonoBehaviour
 
     private Transform player;
     private bool used;
+    private bool gateBusy; // Zyn's "not qualified" cutscene is playing
 
     private void Start()
     {
@@ -90,6 +116,16 @@ public class LevelExitDoor : MonoBehaviour
         if (highlight == null)
         {
             highlight = GetComponentInChildren<InteractableHighlight>();
+        }
+
+        if (verification == null)
+        {
+            verification = FindAnyObjectByType<BrokenRobotVerification>();
+        }
+
+        if (zynTrigger == null)
+        {
+            zynTrigger = FindAnyObjectByType<ZynIntroTrigger>();
         }
 
         if (levelFinishedCanvas == null)
@@ -143,7 +179,7 @@ public class LevelExitDoor : MonoBehaviour
 
     private void Update()
     {
-        if (player == null || used)
+        if (player == null || used || gateBusy)
         {
             return;
         }
@@ -164,11 +200,28 @@ public class LevelExitDoor : MonoBehaviour
 
         if (canInteract && InteractPressed())
         {
-            used = true;
             if (highlight != null)
             {
                 highlight.SetShown(false);
             }
+
+            // Not qualified yet: Zyn walks in and blocks the way. The door stays
+            // usable for later.
+            if (verification != null && !verification.IsVerified)
+            {
+                if (zynTrigger != null)
+                {
+                    gateBusy = true;
+                    zynTrigger.Summon(gateLines, () => gateBusy = false);
+                }
+                else
+                {
+                    DialogueManager.Instance.StartDialogue(gateSpeakerName, gateLines);
+                }
+                return;
+            }
+
+            used = true;
             FinishLevel();
         }
     }

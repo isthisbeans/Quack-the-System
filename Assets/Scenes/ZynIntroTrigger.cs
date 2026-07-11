@@ -108,11 +108,77 @@ public class ZynIntroTrigger : MonoBehaviour
 
         player.SetMovementLocked(true);
 
-        // Zyn stops one step in front of wherever the player is facing.
-        Vector2 stopPoint = (Vector2)player.transform.position
-                            + player.FacingDirection.normalized * stopDistance;
+        yield return WalkIn();
 
-        zyn.position = OffScreenPoint(stopPoint);
+        // Walk-in over: hand control back, then wait for the player to come talk to Zyn.
+        player.SetMovementLocked(false);
+
+        if (dialogueLines != null && dialogueLines.Length > 0)
+        {
+            yield return WaitForInteraction();
+        }
+    }
+
+    /// <summary>
+    /// Summon Zyn from off-screen right now, for other scripts (e.g.
+    /// <see cref="LevelExitDoor"/> refusing an unqualified player): the player freezes,
+    /// Zyn walks in, says <paramref name="lines"/> immediately (no interact key needed),
+    /// walks away, and then <paramref name="onFinished"/> runs. Any ZynIntroTrigger in
+    /// the scene can be used — they all drive the same Zyn.
+    /// </summary>
+    public void Summon(string[] lines, System.Action onFinished = null)
+    {
+        if (player == null || zyn == null)
+        {
+            // No Zyn to walk in; at least the message still plays.
+            DialogueManager.Instance.StartDialogue(speakerName, lines, onFinished);
+            return;
+        }
+
+        StartCoroutine(SummonRoutine(lines, onFinished));
+    }
+
+    private IEnumerator SummonRoutine(string[] lines, System.Action onFinished)
+    {
+        // Stand down any trigger still waiting for its own conversation — its
+        // WaitForInteraction loop exits when it loses ownership. A summon never waits
+        // for the interact key, so nothing needs to own Zyn afterwards. The waiting
+        // trigger may have left Zyn's "talk to me" beacon on, so clear it too.
+        activeTrigger = null;
+        InteractableHighlight highlight = zyn.GetComponentInChildren<InteractableHighlight>();
+        if (highlight != null)
+        {
+            highlight.SetShown(false, false);
+        }
+
+        player.SetMovementLocked(true);
+
+        // A summon always enters from below the screen, never a random edge.
+        yield return WalkIn(enterFromBottom: true);
+
+        bool dialogueFinished = false;
+        DialogueManager.Instance.StartDialogue(speakerName, lines,
+            () => dialogueFinished = true);
+        while (!dialogueFinished)
+        {
+            yield return null;
+        }
+
+        yield return WalkAway();
+
+        onFinished?.Invoke();
+    }
+
+    // Zyn walks in and stops one step away from the player, ending with a small beat.
+    // Normally he enters from a random screen edge and stops in front of wherever the
+    // player is facing; from-bottom (summons) he enters from below the screen and stops
+    // below the player, whichever way they face. The player should already be frozen.
+    private IEnumerator WalkIn(bool enterFromBottom = false)
+    {
+        Vector2 approach = enterFromBottom ? Vector2.down : player.FacingDirection.normalized;
+        Vector2 stopPoint = (Vector2)player.transform.position + approach * stopDistance;
+
+        zyn.position = OffScreenPoint(stopPoint, enterFromBottom ? 3 : -1);
         zyn.gameObject.SetActive(true);
 
         // Walk in until Zyn reaches the stop point, facing the direction of travel.
@@ -128,7 +194,7 @@ public class ZynIntroTrigger : MonoBehaviour
             yield return null;
         }
 
-        // Arrived: face the player, small beat, then hand control back.
+        // Arrived: face the player, small beat.
         if (zynRenderer != null)
         {
             float toPlayerX = player.transform.position.x - zyn.position.x;
@@ -139,14 +205,6 @@ public class ZynIntroTrigger : MonoBehaviour
         }
 
         yield return new WaitForSeconds(pauseAfterArrival);
-
-        // Walk-in over: hand control back, then wait for the player to come talk to Zyn.
-        player.SetMovementLocked(false);
-
-        if (dialogueLines != null && dialogueLines.Length > 0)
-        {
-            yield return WaitForInteraction();
-        }
     }
 
     // Zyn stands and waits. The question mark shows the whole time as a "talk to me"
@@ -247,23 +305,25 @@ public class ZynIntroTrigger : MonoBehaviour
                keyboard[DialogueManager.Instance.AdvanceKey].wasPressedThisFrame;
     }
 
-    // A point just outside the camera view on a random screen edge, lined up with the
-    // given point so Zyn walks straight in (or out) along one axis. Used for both the
-    // walk-in start point and the walk-away exit point.
-    private Vector2 OffScreenPoint(Vector2 stopPoint)
+    // A point just outside the camera view on a screen edge (0 left, 1 right, 2 top,
+    // 3 bottom, -1 random), lined up with the given point so Zyn walks straight in
+    // (or out) along one axis. Used for both the walk-in start point and the walk-away
+    // exit point.
+    private Vector2 OffScreenPoint(Vector2 stopPoint, int edge = -1)
     {
         Camera cam = Camera.main;
         if (cam == null)
         {
             // No camera to be "outside" of; just use a fixed distance away.
-            return stopPoint + Random.insideUnitCircle.normalized * 10f;
+            return edge == 3 ? stopPoint + Vector2.down * 10f
+                             : stopPoint + Random.insideUnitCircle.normalized * 10f;
         }
 
         float halfHeight = cam.orthographicSize;
         float halfWidth = halfHeight * cam.aspect;
         Vector2 camPos = cam.transform.position;
 
-        switch (Random.Range(0, 4))
+        switch (edge == -1 ? Random.Range(0, 4) : edge)
         {
             case 0: // left
                 return new Vector2(camPos.x - halfWidth - offScreenPadding, stopPoint.y);

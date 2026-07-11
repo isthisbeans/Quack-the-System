@@ -17702,7 +17702,7 @@ Transform:
   m_GameObject: {fileID: 1032966265}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5.96, y: 3.99, z: 0}
+  m_LocalPosition: {x: -33.53, y: -2.99, z: 0}
   m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -17717,17 +17717,26 @@ MonoBehaviour:
   m_GameObject: {fileID: 1032966265}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6870e5b631ff4288a9c7aa242b752301, type: 3}
+  m_Script: {fileID: 11500000, guid: dbf3b24f67564d03bafc24736dac617b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DialogueTrigger
+  m_EditorClassIdentifier: Assembly-CSharp::BrokenRobotVerification
   tileSize: {x: 2.5, y: 2.5}
   highlight: {fileID: 1032966269}
-  oneShot: 0
   speakerName: Broken Robot
-  lines:
-  - Bzzt... vis-visitor detected...
-  - My circuits are fried. Can't even remember my own serial number.
-  - If you find the village, tell them unit R-07 is... still out here. Bzzt.
+  introLines:
+  - 'Bzzt... Unknown visitor detected...
+
+'
+  - Critical memory corruption... I... I can't even remember my own serial number.
+  - The human civilization is collapsing. If no one intervenes... everything will
+    be lost.
+  - But first... I must know if you are the one we've been waiting for.
+  - Complete this verification test.
+  outroLines:
+  - Verification complete.
+  - You are qualified.
+  - Your next objective is to locate the nearest village.
+  - They may have the answers you seek... and they need your help.
 --- !u!114 &1032966269
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18021,6 +18030,13 @@ MonoBehaviour:
   tileSize: {x: 5, y: 6}
   highlight: {fileID: 0}
   fallbackInteractKey: 20
+  verification: {fileID: 0}
+  zynTrigger: {fileID: 0}
+  gateSpeakerName: Zyn
+  gateLines:
+  - Stop.
+  - Your authorization is incomplete.
+  - Someone nearby has information you require. Find them first.
 --- !u!1 &1076171185
 GameObject:
   m_ObjectHideFlags: 0
