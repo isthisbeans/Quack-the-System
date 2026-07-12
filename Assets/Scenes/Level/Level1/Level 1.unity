@@ -1547,7 +1547,6 @@ MonoBehaviour:
   interactRange: 1.5
   dialogueLines:
   - There's no pathway here.Why are we even here?
-  alwaysShowTileGizmo: 1
 --- !u!4 &235643583
 Transform:
   m_ObjectHideFlags: 0
@@ -2866,7 +2865,6 @@ MonoBehaviour:
   interactRange: 1.5
   dialogueLines:
   - Going South is very dangerous. I almost ended myself. Be aware.
-  alwaysShowTileGizmo: 1
 --- !u!4 &375450162
 Transform:
   m_ObjectHideFlags: 0
@@ -16608,7 +16606,7 @@ MonoBehaviour:
   observeCooldownMultiplier: 2
   obstacleMask:
     serializedVersion: 2
-    m_Bits: 4294967291
+    m_Bits: 51
   analyzeDuration: 1.5
   analyzeText: Analyzing...
   adaptedText: Adapted!
@@ -19273,7 +19271,6 @@ MonoBehaviour:
   dialogueLines:
   - Beep! Systems online.
   - I'm Zyn, your assistant robot. I'll be tagging along from here.
-  alwaysShowTileGizmo: 1
 --- !u!4 &1434524862
 Transform:
   m_ObjectHideFlags: 0
