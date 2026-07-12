@@ -242,9 +242,9 @@ public class KeyDataTrainingController : MonoBehaviour
         {
             string why = culprit != null && !string.IsNullOrEmpty(culprit.why)
                 ? culprit.why
-                : "Junk data poisoned the model.";
-            resultLabel.text = $"<b>TRAINING CORRUPTED</b>  //  {why}\n" +
-                               "The AI now thinks the key is under a rug somewhere. Garbage in, garbage out.";
+                : "We can work with this.";
+            resultLabel.text = $"<b>TRAINING COMPLETE</b> //  {why}\n" +
+                               "The AI now tries to find the it.";
         }
 
         trainButton.gameObject.SetActive(false);

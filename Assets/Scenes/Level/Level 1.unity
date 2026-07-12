@@ -20719,7 +20719,7 @@ MonoBehaviour:
   levelFinishedCanvas: {fileID: 422951872}
   nextButton: {fileID: 1764416739}
   exitButton: {fileID: 1706224129}
-  nextSceneName: 
+  nextSceneName: Level 2
   exitSceneName: LevelSelect
   pauseGameWhileOpen: 1
   hideOtherUI: 1
@@ -20733,6 +20733,10 @@ MonoBehaviour:
   - Stop.
   - Your authorization is incomplete.
   - Someone nearby has information you require. Find them first.
+  requiredKey: {fileID: 0}
+  lockedSpeakerName: Locked Door
+  lockedLines:
+  - Sealed tight. The lock is shaped like a golden key.
 --- !u!1 &1076171185
 GameObject:
   m_ObjectHideFlags: 0

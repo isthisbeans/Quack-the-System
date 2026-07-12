@@ -18,11 +18,17 @@ EditorBuildSettings:
     path: Assets/Scenes/TwoButtonsOneTruth.unity
     guid: c324a26dd6ba446b946fedbb11e52182
   - enabled: 1
-    path: Assets/Scenes/Level/Level1/Level 1.unity
+    path: Assets/Scenes/Level/Level 1.unity
     guid: 8e2ef3f396a0b8e4fb8426cc0f0b084b
   - enabled: 1
     path: Assets/Scenes/Training AI.unity
     guid: 46cbc86dac7ce0b418dc2b4b0a6605f5
+  - enabled: 1
+    path: Assets/Scenes/Level/Level 2.unity
+    guid: af73d608a3350d041ae5a82bb6360c99
+  - enabled: 1
+    path: Assets/Scenes/Level/Level 3.unity
+    guid: 86a1e38df52a00b4d9b4c6894517d0ee
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 3590b91b4603b465dbb4216d601bff33, type: 3}
