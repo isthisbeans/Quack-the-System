@@ -3258,7 +3258,7 @@ TilemapRenderer:
   m_MaxChunkCount: 16
   m_MaxFrameAge: 16
   m_SortOrder: 0
-  m_Mode: 0
+  m_Mode: 1
   m_DetectChunkCullingBounds: 0
 --- !u!1839735485 &483911463
 Tilemap:
@@ -15421,7 +15421,7 @@ TilemapRenderer:
   m_MaxChunkCount: 16
   m_MaxFrameAge: 16
   m_SortOrder: 0
-  m_Mode: 0
+  m_Mode: 1
   m_DetectChunkCullingBounds: 0
 --- !u!1839735485 &503731770
 Tilemap:
@@ -19244,7 +19244,7 @@ MonoBehaviour:
   observeCooldownMultiplier: 2
   obstacleMask:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 51
   analyzeDuration: 1.5
   analyzeText: Analyzing...
   adaptedText: Adapted!
@@ -23482,7 +23482,7 @@ TilemapRenderer:
   m_MaxChunkCount: 16
   m_MaxFrameAge: 16
   m_SortOrder: 0
-  m_Mode: 0
+  m_Mode: 1
   m_DetectChunkCullingBounds: 0
 --- !u!1839735485 &1887991575
 Tilemap:
@@ -89773,7 +89773,7 @@ TilemapRenderer:
   m_MaxChunkCount: 16
   m_MaxFrameAge: 16
   m_SortOrder: 0
-  m_Mode: 0
+  m_Mode: 1
   m_DetectChunkCullingBounds: 0
 --- !u!1839735485 &1934916198
 Tilemap:
@@ -105618,7 +105618,7 @@ TilemapRenderer:
   m_MaxChunkCount: 16
   m_MaxFrameAge: 16
   m_SortOrder: 0
-  m_Mode: 0
+  m_Mode: 1
   m_DetectChunkCullingBounds: 0
 --- !u!1839735485 &1942706957
 Tilemap:
