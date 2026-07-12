@@ -57,6 +57,27 @@ public class ZynIntroTrigger : MonoBehaviour
         "I'm Zyn, your assistant robot. I'll be tagging along from here.",
     };
 
+    [Tooltip("On: after the conversation Zyn stays where it is instead of walking " +
+             "off-screen, so another script (e.g. ZynKeyTrainingDirector) can take over.")]
+    [SerializeField] private bool stayAfterDialogue;
+
+    /// <summary>
+    /// Raised once this trigger's conversation has fully played. With
+    /// <see cref="StayAfterDialogue"/> on, Zyn is still standing in the scene when this
+    /// fires — the listener owns Zyn from here.
+    /// </summary>
+    public event System.Action OnConversationFinished;
+
+    /// <summary>Zyn, for scripts that take over after the conversation.</summary>
+    public Transform ZynTransform => zyn;
+
+    /// <summary>See the stayAfterDialogue tooltip; scripts taking over set this on.</summary>
+    public bool StayAfterDialogue
+    {
+        get => stayAfterDialogue;
+        set => stayAfterDialogue = value;
+    }
+
     // The trigger currently in charge of Zyn. A new walk-in claims ownership, telling any
     // older trigger still waiting for its conversation to stand down — otherwise the
     // oldest trigger would win the F press and play its own (stale) dialogue.
@@ -252,7 +273,19 @@ public class ZynIntroTrigger : MonoBehaviour
                     yield return null;
                 }
 
+                if (stayAfterDialogue)
+                {
+                    // Zyn stays put; whoever listens for the conversation end owns it now.
+                    if (activeTrigger == this)
+                    {
+                        activeTrigger = null;
+                    }
+                    OnConversationFinished?.Invoke();
+                    yield break;
+                }
+
                 yield return WalkAway();
+                OnConversationFinished?.Invoke();
                 yield break;
             }
 

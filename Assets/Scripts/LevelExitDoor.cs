@@ -90,6 +90,24 @@ public class LevelExitDoor : MonoBehaviour
         "Someone nearby has information you require. Find them first.",
     };
 
+    [Header("Key lock")]
+    [Tooltip("Optional. When set, the door only opens while this item sits in the " +
+             "player's inventory (walk over it to pick it up). Leave empty for doors " +
+             "that don't need a key.")]
+    [SerializeField] private Item requiredKey;
+
+    [Tooltip("Name shown in the dialogue box when the door refuses to open without " +
+             "the key.")]
+    [SerializeField] private string lockedSpeakerName = "Locked Door";
+
+    [Tooltip("What is said when the player tries the door without the key, one entry " +
+             "per box.")]
+    [TextArea(2, 4)]
+    [SerializeField] private string[] lockedLines =
+    {
+        "Sealed tight. The lock is shaped like a golden key.",
+    };
+
     /// <summary>
     /// True while the level finished screen is showing. Self-managing UI (like
     /// <see cref="AmmoUI"/>) and gameplay input (like <see cref="GunShoot"/>) check this
@@ -218,6 +236,14 @@ public class LevelExitDoor : MonoBehaviour
                 {
                     DialogueManager.Instance.StartDialogue(gateSpeakerName, gateLines);
                 }
+                return;
+            }
+
+            // Locked: the required key isn't in the player's inventory (yet, or it
+            // was dropped again). The door stays usable for later.
+            if (requiredKey != null && !requiredKey.InInventory)
+            {
+                DialogueManager.Instance.StartDialogue(lockedSpeakerName, lockedLines);
                 return;
             }
 

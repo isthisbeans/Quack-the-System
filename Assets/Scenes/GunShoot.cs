@@ -63,10 +63,12 @@ public class GunShoot : MonoBehaviour
 
         // Don't shoot or reload while the menu, death screen, level finished screen,
         // a dialogue box, or the Two Buttons One Truth quiz is open (input belongs to
+        // a mini-game is open (input belongs to the UI — clicking a button or dragging
+        // a data chip shouldn't also fire the gun).
         // the UI — clicking Retry or an answer button shouldn't also fire the gun).
         if (MenuController.IsMenuOpen || DeathUI.IsDeathScreenOpen ||
             LevelExitDoor.IsLevelFinishedOpen || TwoButtonsOneTruthController.IsSessionOpen ||
-            DialogueManager.IsAnyDialogueActive)
+            DialogueManager.IsAnyDialogueActive || KeyDataTrainingController.IsSessionOpen)
         {
             return;
         }
