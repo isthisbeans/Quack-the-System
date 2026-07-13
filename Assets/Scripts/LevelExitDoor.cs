@@ -19,6 +19,10 @@ using UnityEngine.UI;
 /// canvas (found by name if left empty). Fill in Next Scene Name once the next level's
 /// scene exists; until then the Next button falls back to the level select.
 ///
+/// Optionally, the first time the player walks up to the door, Zyn can walk in and
+/// deliver one-time tip lines (see Tip Lines) before the door can be used — used in
+/// Level 1 to explain the healing worm and the dash.
+///
 /// Detection is position-based (the player has no Collider2D), matching
 /// <see cref="DialogueTrigger"/> and <see cref="WormHealer"/>.
 /// </summary>
@@ -90,6 +94,17 @@ public class LevelExitDoor : MonoBehaviour
         "Someone nearby has information you require. Find them first.",
     };
 
+    [Header("One-time Zyn tip")]
+    [Tooltip("Optional. Zyn walks in and says these lines the FIRST time the player " +
+             "comes up to the door, before it can be used — a last-minute tutorial " +
+             "(healing worm, dash key...). Leave empty for no tip.")]
+    [TextArea(2, 4)]
+    [SerializeField] private string[] tipLines = { };
+
+    [Tooltip("Name shown in the dialogue box for the tip when there is no Zyn trigger " +
+             "to summon (with one, its own speaker name is used).")]
+    [SerializeField] private string tipSpeakerName = "Zyn";
+
     [Header("Key lock")]
     [Tooltip("Optional. When set, the door only opens while this item sits in the " +
              "player's inventory (walk over it to pick it up). Leave empty for doors " +
@@ -118,6 +133,7 @@ public class LevelExitDoor : MonoBehaviour
     private Transform player;
     private bool used;
     private bool gateBusy; // Zyn's "not qualified" cutscene is playing
+    private bool tipShown; // the one-time tip has played (or started playing)
 
     private void Start()
     {
@@ -210,6 +226,28 @@ public class LevelExitDoor : MonoBehaviour
         bool inside = Mathf.Abs(delta.x) <= tileSize.x * 0.5f &&
                       Mathf.Abs(delta.y) <= tileSize.y * 0.5f;
 
+        // First time at the door: Zyn walks in with the one-time tip before the door
+        // can be used. The door stays usable right after (same pattern as the gate).
+        if (inside && !dialogueOpen && !tipShown && tipLines != null && tipLines.Length > 0)
+        {
+            tipShown = true;
+            if (highlight != null)
+            {
+                highlight.SetShown(false);
+            }
+
+            if (zynTrigger != null)
+            {
+                gateBusy = true;
+                zynTrigger.Summon(tipLines, () => gateBusy = false);
+            }
+            else
+            {
+                DialogueManager.Instance.StartDialogue(tipSpeakerName, tipLines);
+            }
+            return;
+        }
+
         bool canInteract = inside && !dialogueOpen;
         if (highlight != null)
         {
@@ -292,6 +330,9 @@ public class LevelExitDoor : MonoBehaviour
         // Always un-freeze before loading, or the next scene starts paused.
         Time.timeScale = 1f;
 
+        // Keep the inventory alive across the scene change.
+        InventoryCarryOver.Capture();
+
         if (string.IsNullOrEmpty(nextSceneName))
         {
             Debug.LogWarning("LevelExitDoor: Next Scene Name is empty (next level not " +
@@ -306,6 +347,11 @@ public class LevelExitDoor : MonoBehaviour
     private void GoToLevelSelect()
     {
         Time.timeScale = 1f;
+
+        // Keep the inventory alive across the scene change; it's restored by the
+        // next level's InventoryManager (the level select has none, so items just
+        // wait there until a level is entered).
+        InventoryCarryOver.Capture();
         SceneManager.LoadScene(exitSceneName);
     }
 

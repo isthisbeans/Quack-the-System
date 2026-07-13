@@ -81,6 +81,7 @@ public class BossHealthBar : MonoBehaviour
     [SerializeField] private Color nameColor = Color.white;
 
     private Transform player;
+    private IronjawAttack intro;
     private GameObject canvasObject;
     private RectTransform fillRect;
     private Image fillImage;
@@ -96,6 +97,10 @@ public class BossHealthBar : MonoBehaviour
         {
             bossTarget = GetComponent<Target>();
         }
+
+        // If this boss holds an intro dialogue, the bar waits for it (null for bosses
+        // without one).
+        intro = GetComponent<IronjawAttack>();
 
         // Only the player has a PlayerMovement, so this reliably finds them.
         PlayerMovement playerMovement = FindAnyObjectByType<PlayerMovement>();
@@ -130,7 +135,11 @@ public class BossHealthBar : MonoBehaviour
     private void Update()
     {
         // The fight is on once the player gets close; after that the bar stays up.
+        // While the boss is still delivering its intro dialogue (or any other dialogue
+        // box is open) the bar holds off, so the speech gets the screen to itself.
         if (!visible && player != null
+            && (intro == null || intro.IntroDone)
+            && !DialogueManager.IsAnyDialogueActive
             && Vector2.Distance(transform.position, player.position) <= showRange)
         {
             visible = true;

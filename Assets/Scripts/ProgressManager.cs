@@ -67,6 +67,7 @@ public class ProgressManager : MonoBehaviour
     {
         PlayerPrefs.DeleteKey(HighestUnlockedKey);
         PlayerPrefs.Save();
+        InventoryCarryOver.Clear();
         OnProgressChanged?.Invoke();
     }
 
@@ -85,5 +86,6 @@ public class ProgressManager : MonoBehaviour
 
         PlayerPrefs.DeleteKey(HighestUnlockedKey);
         PlayerPrefs.Save();
+        InventoryCarryOver.Clear();
     }
 }

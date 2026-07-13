@@ -28,6 +28,14 @@ public class AmmoUI : MonoBehaviour
 
     private void Start()
     {
+        TryBindGun();
+    }
+
+    // Find a gun and hook up to it. Runs again from Update whenever the bound gun is
+    // gone: the gun can change identity mid-level — a carried-over copy replaces the
+    // scene's own (destroyed as a duplicate), or Zyn hands one over later.
+    private void TryBindGun()
+    {
         if (gun == null)
         {
             // Include inactive so the gun is found even while stored/dropped.
@@ -36,11 +44,14 @@ public class AmmoUI : MonoBehaviour
 
         if (gun == null)
         {
-            Debug.LogWarning("AmmoUI: no GunShoot found, ammo won't display.");
             return;
         }
 
-        BuildUI();
+        if (canvasObject == null)
+        {
+            BuildUI();
+        }
+
         gun.OnAmmoChanged += Refresh;
         Refresh();
     }
@@ -55,6 +66,13 @@ public class AmmoUI : MonoBehaviour
 
     private void Update()
     {
+        // The bound gun can be destroyed (scene-change duplicate) or only appear later
+        // (Zyn's gift): keep looking until there's a live one.
+        if (gun == null)
+        {
+            TryBindGun();
+        }
+
         // Show the ammo only while the gun is being held — and never over the death or
         // level finished screens, which would otherwise be undone the frame after they
         // hide all UI.

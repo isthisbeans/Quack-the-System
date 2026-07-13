@@ -11,8 +11,8 @@ public class PlayerItemHandler : MonoBehaviour
     [Tooltip("The inventory items go into. Defaults to the first InventoryManager in the scene.")]
     [SerializeField] private InventoryManager inventory;
 
-    [Tooltip("Key that drops the current item.")]
-    [SerializeField] private Key dropKey = Key.Q;
+    [Tooltip("Key that drops the current item. Don't use Q — that's the dash.")]
+    [SerializeField] private Key dropKey = Key.G;
 
     private void Awake()
     {
@@ -21,6 +21,15 @@ public class PlayerItemHandler : MonoBehaviour
             // Include inactive so the manager is found even while the menu is closed.
             inventory = FindFirstObjectByType<InventoryManager>(FindObjectsInactive.Include);
         }
+    }
+
+    private void Start()
+    {
+        // Items carried over from the previous level go back into the inventory as the
+        // scene starts. The InventoryManager also does this in its own Start, but that
+        // never runs while the menu page starts closed — so the always-active player
+        // drives it too (restoring is one-shot, so doing it twice is harmless).
+        InventoryCarryOver.RestoreInto(inventory);
     }
 
     private void Update()

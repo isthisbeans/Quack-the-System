@@ -24,7 +24,10 @@ public class GunAim : MonoBehaviour
     [Tooltip("The player's Animator. Used to tell which way the duck is facing. Defaults to the pivot's Animator.")]
     [SerializeField] private Animator playerAnimator;
 
-    private void Start()
+    // Runs every time the gun is equipped (Item enables this behaviour), not just once:
+    // a gun carried into the next level still references the previous scene's camera and
+    // player, all destroyed by then — every lookup below re-finds what has gone null.
+    private void OnEnable()
     {
         if (aimCamera == null)
         {

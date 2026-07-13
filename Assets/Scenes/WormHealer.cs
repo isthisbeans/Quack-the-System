@@ -5,7 +5,9 @@ using UnityEngine.InputSystem;
 /// A friendly worm that only shows up when the player is hurt. It appears at a random
 /// spot near the player, crawls around the map on its own, and heals the player when
 /// they stand close and press the interact key (E). Once it heals it burrows away again
-/// until the next time the player is missing health.
+/// until the next time the player is missing health. If the player wanders too far away
+/// or the worm has gone unseen for too long, it burrows and resurfaces near the player —
+/// but never while it's on camera, so it's never seen vanishing.
 ///
 /// Attach to the Worm GameObject (needs a SpriteRenderer; a Rigidbody2D and Animator are
 /// optional and used if present). Detection is range-based (center to center) because the
@@ -34,6 +36,18 @@ public class WormHealer : MonoBehaviour
     [Tooltip("...and at most this far from the player.")]
     [SerializeField] private float maxSpawnDistance = 7f;
 
+    [Header("Relocating")]
+    [Tooltip("If the player gets farther away than this (and the worm is off-screen), it " +
+             "burrows and resurfaces near them.")]
+    [SerializeField] private float maxPlayerDistance = 12f;
+
+    [Tooltip("Seconds the worm can go unseen (off-screen) before burrowing to resurface " +
+             "near the player. Seeing it resets the clock. 0 = never.")]
+    [SerializeField] private float maxTimeVisible = 15f;
+
+    [Tooltip("Seconds the worm stays burrowed before resurfacing after a relocate.")]
+    [SerializeField] private float relocateDelay = 0.75f;
+
     [Header("Wandering")]
     [Tooltip("How fast the worm crawls, in world units per second.")]
     [SerializeField] private float wanderSpeed = 1.5f;
@@ -43,6 +57,15 @@ public class WormHealer : MonoBehaviour
 
     [Tooltip("Seconds before the worm picks a fresh spot to crawl toward.")]
     [SerializeField] private float retargetInterval = 2f;
+
+    [Header("Obstacles")]
+    [Tooltip("Layers the worm treats as solid: it won't surface inside them or crawl " +
+             "into them. Triggers (pickups, dialogue tiles...) are always ignored.")]
+    [SerializeField] private LayerMask obstacleMask = ~0;
+
+    [Tooltip("Clearance the worm keeps from solid colliders, in world units (roughly " +
+             "half the worm's size).")]
+    [SerializeField] private float clearanceRadius = 0.25f;
 
     [Header("Interact outline")]
     [Tooltip("Colour of the outline that appears when the player is close enough to heal.")]
@@ -62,6 +85,7 @@ public class WormHealer : MonoBehaviour
 
     private bool isVisible;
     private float appearTimer;
+    private float visibleTimer;
     private Vector2 homePoint;
     private Vector2 wanderTarget;
     private float retargetTimer;
@@ -101,10 +125,31 @@ public class WormHealer : MonoBehaviour
 
         if (isVisible)
         {
+            // Burrow and resurface near the player if they wandered off or the worm has
+            // gone unseen for too long — but never while it's on camera: watching it
+            // vanish in plain sight looks like a bug. The timer measures continuous
+            // off-screen time, so it resets whenever the player sees the worm.
+            float playerDistance = Vector2.Distance(transform.position, player.position);
+            if (spriteRenderer.isVisible)
+            {
+                visibleTimer = 0f;
+            }
+            else
+            {
+                visibleTimer += Time.deltaTime;
+                bool tooFar = playerDistance > maxPlayerDistance;
+                bool tooOld = maxTimeVisible > 0f && visibleTimer >= maxTimeVisible;
+                if (tooFar || tooOld)
+                {
+                    Relocate();
+                    return;
+                }
+            }
+
             Wander();
 
             // Show the outline (and allow healing) only while the player is in range.
-            bool interactable = Vector2.Distance(transform.position, player.position) <= healRange;
+            bool interactable = playerDistance <= healRange;
             SetOutlineShown(interactable);
             if (interactable)
             {
@@ -135,19 +180,31 @@ public class WormHealer : MonoBehaviour
     }
 
     // Pop up at a random point ringed around the player: near enough to reach, far
-    // enough that it isn't right on top of them.
+    // enough that it isn't right on top of them — and never inside a wall or tree.
+    // If every try lands in collision, stay burrowed; the appear timer is already
+    // past the delay, so this simply retries next frame.
     private void Appear()
     {
-        float angle = Random.value * Mathf.PI * 2f;
-        float distance = Random.Range(minSpawnDistance, maxSpawnDistance);
-        Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
+        for (int attempt = 0; attempt < 12; attempt++)
+        {
+            float angle = Random.value * Mathf.PI * 2f;
+            float distance = Random.Range(minSpawnDistance, maxSpawnDistance);
+            Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
+            Vector2 candidate = (Vector2)player.position + offset;
 
-        homePoint = (Vector2)player.position + offset;
-        transform.position = homePoint;
-        wanderTarget = homePoint;
-        retargetTimer = 0f;
+            if (IsBlocked(candidate))
+            {
+                continue;
+            }
 
-        Show();
+            homePoint = candidate;
+            transform.position = homePoint;
+            wanderTarget = homePoint;
+            retargetTimer = 0f;
+
+            Show();
+            return;
+        }
     }
 
     // Crawl toward a random point near where it appeared, picking a new one whenever it
@@ -159,7 +216,19 @@ public class WormHealer : MonoBehaviour
 
         if (retargetTimer <= 0f || Vector2.Distance(pos, wanderTarget) < 0.15f)
         {
-            wanderTarget = homePoint + Random.insideUnitCircle * wanderRadius;
+            // Only accept a spot that is clear AND reachable in a straight crawl —
+            // never a target behind (or inside) a wall or tree. If nothing suitable
+            // comes up, stand still until the next retarget.
+            wanderTarget = pos;
+            for (int attempt = 0; attempt < 8; attempt++)
+            {
+                Vector2 candidate = homePoint + Random.insideUnitCircle * wanderRadius;
+                if (!IsBlocked(candidate) && !PathBlocked(pos, candidate))
+                {
+                    wanderTarget = candidate;
+                    break;
+                }
+            }
             retargetTimer = retargetInterval;
         }
 
@@ -180,6 +249,50 @@ public class WormHealer : MonoBehaviour
         {
             spriteRenderer.flipX = toTarget.x < 0f;
         }
+    }
+
+    // Burrow away, then resurface near the player after a short delay. Reuses the normal
+    // appear flow (WaitToAppear), so if the player heals up in the meantime the worm
+    // simply stays hidden.
+    private void Relocate()
+    {
+        Hide();
+        appearTimer = Mathf.Max(0f, appearDelay - relocateDelay);
+    }
+
+    // True when a solid (non-trigger) collider overlaps this point. Triggers don't
+    // count: pickups, dialogue tiles and the like are all walkable.
+    private bool IsBlocked(Vector2 point)
+    {
+        foreach (Collider2D hit in Physics2D.OverlapCircleAll(point, clearanceRadius, obstacleMask))
+        {
+            if (!hit.isTrigger && !hit.transform.IsChildOf(transform))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // True when a straight crawl from one point to the other would hit something solid.
+    private bool PathBlocked(Vector2 from, Vector2 to)
+    {
+        Vector2 delta = to - from;
+        float length = delta.magnitude;
+        if (length < 0.001f)
+        {
+            return false;
+        }
+
+        foreach (RaycastHit2D hit in Physics2D.CircleCastAll(
+                     from, clearanceRadius, delta / length, length, obstacleMask))
+        {
+            if (!hit.collider.isTrigger && !hit.collider.transform.IsChildOf(transform))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     // Called only while the player is already in range (see Update).
@@ -269,6 +382,7 @@ public class WormHealer : MonoBehaviour
     private void Show()
     {
         isVisible = true;
+        visibleTimer = 0f;
         spriteRenderer.enabled = true;
         if (rb != null)
         {
@@ -293,5 +407,7 @@ public class WormHealer : MonoBehaviour
     {
         Gizmos.color = Color.green;
         Gizmos.DrawWireSphere(transform.position, healRange);
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, maxPlayerDistance);
     }
 }

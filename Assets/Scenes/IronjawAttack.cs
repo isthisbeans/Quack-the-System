@@ -13,6 +13,16 @@ using UnityEngine;
 ///
 /// 2. Water bullet — spits a water bullet at the player.
 ///
+/// Before any of that, the croc can hold a short intro dialogue: it waits without
+/// attacking until the player first comes within <see cref="introTriggerRange"/>, speaks
+/// its <see cref="introLines"/> through the <see cref="DialogueManager"/>, and only then
+/// starts the fight (after <see cref="introGraceDelay"/> seconds of mercy).
+///
+/// The fight has two phases: when its health (read from the <see cref="Target"/> on this
+/// GameObject) drops to <see cref="phase2HealthFraction"/>, the croc holds fire, speaks
+/// its <see cref="phase2Lines"/>, takes on a tell-tale tint and comes back meaner —
+/// faster attacks, quicker projectiles, more lightning, and a fan of water bullets.
+///
 /// Projectiles are built at runtime from sprites via <see cref="EnemyBullet"/>, so no
 /// prefabs are needed. While the swipe animation plays, <see cref="IronjawFacing"/> is
 /// paused so it doesn't overwrite the attack frames. Attach to the same GameObject as
@@ -21,6 +31,66 @@ using UnityEngine;
 [RequireComponent(typeof(SpriteRenderer))]
 public class IronjawAttack : MonoBehaviour
 {
+    [Header("Intro dialogue")]
+    [Tooltip("Speak once before the fight starts. The croc doesn't attack until the " +
+             "player has come close and the dialogue has been dismissed.")]
+    [SerializeField] private bool playIntroDialogue = true;
+
+    [Tooltip("The player must be within this range (world units) to trigger the intro.")]
+    [SerializeField] private float introTriggerRange = 8f;
+
+    [Tooltip("Name shown in the dialogue box while the croc speaks.")]
+    [SerializeField] private string introSpeakerName = "Ironjaw";
+
+    [Tooltip("What the croc says before attacking, one entry per box.")]
+    [TextArea(2, 4)]
+    [SerializeField] private string[] introLines =
+    {
+        "Well, well. The little duck waddled all the way into my pond.",
+        "The System feeds me well for guarding this place. You? You're just dessert.",
+        "Come closer, featherball. Let's see if you float.",
+    };
+
+    [Tooltip("Seconds after the dialogue closes before the first attack can land.")]
+    [SerializeField] private float introGraceDelay = 1f;
+
+    [Header("Phase 2")]
+    [Tooltip("The croc enters its second phase when its health drops to this fraction " +
+             "(0.5 = half health). 0 = never, single-phase fight. Needs a Target " +
+             "component on this GameObject for its health.")]
+    [Range(0f, 1f)]
+    [SerializeField] private float phase2HealthFraction = 0.5f;
+
+    [Tooltip("What the croc says between the phases, one entry per box.")]
+    [TextArea(2, 4)]
+    [SerializeField] private string[] phase2Lines =
+    {
+        "CRACK. You actually dented my hide, duck.",
+        "The System paid for my armor. The mercy was my own idea...",
+        "...and I just cancelled it. The pond gets HUNGRY now.",
+    };
+
+    [Tooltip("Attack cooldown is multiplied by this in phase 2 (0.6 = attacks ~40% more often).")]
+    [SerializeField] private float phase2CooldownMultiplier = 0.6f;
+
+    [Tooltip("Lightning and water bullet speed are multiplied by this in phase 2.")]
+    [SerializeField] private float phase2ProjectileSpeedMultiplier = 1.3f;
+
+    [Tooltip("Extra lightning bolts per tail whack in phase 2.")]
+    [SerializeField] private int phase2ExtraLightning = 2;
+
+    [Tooltip("Water bullets per spit in phase 2, fired as a fan (1 = same as phase 1).")]
+    [SerializeField] private int phase2WaterBulletCount = 3;
+
+    [Tooltip("Total fan angle (degrees) the phase 2 water bullets spread across.")]
+    [SerializeField] private float phase2WaterFanAngle = 30f;
+
+    [Tooltip("Tint applied to the croc's sprite in phase 2, as a visual tell.")]
+    [SerializeField] private Color phase2Tint = new Color(1f, 0.55f, 0.55f);
+
+    [Tooltip("Seconds after the phase 2 dialogue closes before the next attack can come.")]
+    [SerializeField] private float phase2GraceDelay = 1f;
+
     [Header("Attack cycle")]
     [Tooltip("The player must be within this range for the croc to attack at all.")]
     [SerializeField] private float attackRange = 6f;
@@ -92,14 +162,35 @@ public class IronjawAttack : MonoBehaviour
     private PlayerHealth playerHealth;
     private SpriteRenderer spriteRenderer;
     private IronjawFacing facing;
+    private Target bossHealth;
 
     private float nextAttackTime;
     private bool isSwiping;
+    private bool introStarted;
+    private bool introFinished;
+
+    // Triggered = health has crossed the threshold (transition underway).
+    // Active = the dialogue has played and the buffs are live.
+    private bool phase2Triggered;
+    private bool phase2Active;
+
+    /// <summary>
+    /// True once the croc is ready to fight: the intro dialogue has been dismissed (or is
+    /// disabled). <see cref="BossHealthBar"/> waits for this before showing itself.
+    /// </summary>
+    public bool IntroDone => !playIntroDialogue || introFinished;
 
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
         facing = GetComponent<IronjawFacing>();
+        bossHealth = GetComponent<Target>();
+
+        if (bossHealth == null && phase2HealthFraction > 0f)
+        {
+            Debug.LogWarning($"{name}: no Target component, the phase 2 trigger can't " +
+                             "read health — the fight stays in phase 1.");
+        }
     }
 
     private void Start()
@@ -122,6 +213,28 @@ public class IronjawAttack : MonoBehaviour
     {
         // One attack at a time: wait for the current swipe to finish.
         if (isSwiping || target == null)
+        {
+            return;
+        }
+
+        // No attacking until the croc has had its say.
+        if (playIntroDialogue && !introFinished)
+        {
+            TryStartIntro();
+            return;
+        }
+
+        // Hurt enough: stop fighting for a moment, speak, and come back meaner.
+        if (!phase2Triggered && phase2HealthFraction > 0f && bossHealth != null
+            && bossHealth.CurrentHealth > 0f && bossHealth.MaxHealth > 0f
+            && bossHealth.CurrentHealth / bossHealth.MaxHealth <= phase2HealthFraction)
+        {
+            phase2Triggered = true;
+            StartCoroutine(EnterPhase2());
+        }
+
+        // No attacks while the phase transition (waiting + dialogue) is playing out.
+        if (phase2Triggered && !phase2Active)
         {
             return;
         }
@@ -160,6 +273,77 @@ public class IronjawAttack : MonoBehaviour
         {
             ShootWaterBullet();
         }
+    }
+
+    // Speak once when the player first comes close, then unlock attacking when the
+    // dialogue is dismissed.
+    private void TryStartIntro()
+    {
+        if (introStarted)
+        {
+            return;
+        }
+
+        // Nothing to say: skip straight to the fight.
+        if (introLines == null || introLines.Length == 0)
+        {
+            introFinished = true;
+            return;
+        }
+
+        if (Vector2.Distance(transform.position, target.position) > introTriggerRange)
+        {
+            return;
+        }
+
+        // Someone else is talking (e.g. a level intro) — try again next frame.
+        if (DialogueManager.Instance.IsDialogueActive)
+        {
+            return;
+        }
+
+        introStarted = true;
+        DialogueManager.Instance.StartDialogue(introSpeakerName, introLines, () =>
+        {
+            introFinished = true;
+
+            // A moment of mercy before the first attack.
+            nextAttackTime = Time.time + introGraceDelay;
+        });
+    }
+
+    // The mid-fight break: let a swipe in the air land first, hold fire, speak, then
+    // come back faster and nastier.
+    private IEnumerator EnterPhase2()
+    {
+        while (isSwiping || DialogueManager.Instance.IsDialogueActive)
+        {
+            yield return null;
+        }
+
+        if (phase2Lines != null && phase2Lines.Length > 0)
+        {
+            bool done = false;
+            DialogueManager.Instance.StartDialogue(introSpeakerName, phase2Lines,
+                () => done = true);
+            while (!done)
+            {
+                yield return null;
+            }
+        }
+
+        // The buffs. Serialized values are mutated in place — fine for a fight that
+        // only ever escalates once and ends with the scene.
+        attackCooldown *= phase2CooldownMultiplier;
+        lightningSpeed *= phase2ProjectileSpeedMultiplier;
+        waterBulletSpeed *= phase2ProjectileSpeedMultiplier;
+        lightningCount += phase2ExtraLightning;
+        spriteRenderer.color = phase2Tint;
+
+        phase2Active = true;
+
+        // A beat of mercy before the storm.
+        nextAttackTime = Time.time + phase2GraceDelay;
     }
 
     private IEnumerator TailWhack()
@@ -242,9 +426,20 @@ public class IronjawAttack : MonoBehaviour
 
     private void ShootWaterBullet()
     {
-        Vector2 dir = ((Vector2)target.position - (Vector2)transform.position).normalized;
-        Vector3 spawnPos = transform.position + (Vector3)(dir * muzzleDistance);
-        SpawnProjectile(waterBulletSprite, spawnPos, dir, waterBulletSpeed, waterBulletDamage);
+        Vector2 aim = ((Vector2)target.position - (Vector2)transform.position).normalized;
+
+        // Phase 1 spits one bullet; phase 2 a whole fan, centered on the player.
+        int count = phase2Active ? Mathf.Max(1, phase2WaterBulletCount) : 1;
+        for (int i = 0; i < count; i++)
+        {
+            float offset = count > 1
+                ? Mathf.Lerp(-phase2WaterFanAngle / 2f, phase2WaterFanAngle / 2f, (float)i / (count - 1))
+                : 0f;
+            Vector2 dir = Quaternion.Euler(0f, 0f, offset) * aim;
+
+            Vector3 spawnPos = transform.position + (Vector3)(dir * muzzleDistance);
+            SpawnProjectile(waterBulletSprite, spawnPos, dir, waterBulletSpeed, waterBulletDamage);
+        }
     }
 
     private void SpawnProjectile(Sprite sprite, Vector3 position, Vector2 direction, float speed, float damage)
@@ -271,5 +466,11 @@ public class IronjawAttack : MonoBehaviour
 
         Gizmos.color = Color.cyan;
         Gizmos.DrawWireSphere(transform.position, attackRange);
+
+        if (playIntroDialogue)
+        {
+            Gizmos.color = Color.magenta;
+            Gizmos.DrawWireSphere(transform.position, introTriggerRange);
+        }
     }
 }

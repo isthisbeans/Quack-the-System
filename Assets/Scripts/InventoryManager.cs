@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -35,12 +36,24 @@ public class InventoryManager : MonoBehaviour
 
     private void Start()
     {
+        // Items carried over from the previous level go back into their slots first,
+        // re-equipping whatever the player was holding.
+        InventoryCarryOver.RestoreInto(this);
+
         // The first starting item (e.g. the gun) begins equipped in the
         // player's hand; the rest are stored.
         foreach (Item item in startingItems)
         {
             if (item == null)
             {
+                continue;
+            }
+
+            // The player already carried this item in from the previous level —
+            // remove the scene's copy so it doesn't show up twice.
+            if (HasStoredItemNamed(item.itemName))
+            {
+                Destroy(item.gameObject);
                 continue;
             }
 
@@ -76,6 +89,23 @@ public class InventoryManager : MonoBehaviour
             return null;
         }
 
+        return PlaceInSlot(item);
+    }
+
+    /// <summary>
+    /// Puts an item carried over from a previous scene back into a slot. Unlike
+    /// <see cref="AddItem"/> this skips the InInventory guard — a carried item is
+    /// still flagged as stored from before the scene change.
+    /// </summary>
+    public InventoryItem RestoreItem(Item item)
+    {
+        EnsureInitialized();
+
+        return PlaceInSlot(item);
+    }
+
+    private InventoryItem PlaceInSlot(Item item)
+    {
         foreach (Slot slot in slots)
         {
             if (slot.currentItem != null)
@@ -94,6 +124,41 @@ public class InventoryManager : MonoBehaviour
 
         Debug.Log($"Inventory is full, could not add '{item.itemName}'.");
         return null;
+    }
+
+    /// <summary>All item icons currently sitting in slots, in slot order.</summary>
+    public List<InventoryItem> GetStoredIcons()
+    {
+        EnsureInitialized();
+
+        var icons = new List<InventoryItem>();
+        foreach (Slot slot in slots)
+        {
+            if (slot.currentItem == null)
+            {
+                continue;
+            }
+
+            InventoryItem icon = slot.currentItem.GetComponent<InventoryItem>();
+            if (icon != null)
+            {
+                icons.Add(icon);
+            }
+        }
+        return icons;
+    }
+
+    /// <summary>True when a stored item has this display name.</summary>
+    private bool HasStoredItemNamed(string itemName)
+    {
+        foreach (InventoryItem icon in GetStoredIcons())
+        {
+            if (icon.itemName == itemName)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     /// <summary>True when this icon's item is the one currently equipped.</summary>

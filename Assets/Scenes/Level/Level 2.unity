@@ -2113,6 +2113,9 @@ MonoBehaviour:
   appearDelay: 10
   minSpawnDistance: 10
   maxSpawnDistance: 15
+  maxPlayerDistance: 12
+  maxTimeVisible: 15
+  relocateDelay: 0.75
   wanderSpeed: 1.5
   wanderRadius: 3
   retargetInterval: 2
@@ -49700,7 +49703,7 @@ Transform:
   m_GameObject: {fileID: 859594540}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -15.44, y: 7, z: 0}
+  m_LocalPosition: {x: -14.62, y: 7, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

@@ -30,6 +30,7 @@ public class Item : MonoBehaviour
     // it starts as a child of something. Null for free-standing world items,
     // which stay where they are when equipped.
     private Transform holder;
+    private bool hadHolder;
     private Vector3 heldLocalPosition;
     private Quaternion heldLocalRotation;
     private float nextPickupTime;
@@ -37,6 +38,7 @@ public class Item : MonoBehaviour
     private void Awake()
     {
         holder = transform.parent;
+        hadHolder = holder != null;
         heldLocalPosition = transform.localPosition;
         heldLocalRotation = transform.localRotation;
 
@@ -107,10 +109,13 @@ public class Item : MonoBehaviour
         }
         else if (fallbackHolder != null)
         {
-            // Free-standing item: fix it to the player's hand at that origin.
             transform.SetParent(fallbackHolder);
-            transform.localPosition = Vector3.zero;
-            transform.localRotation = Quaternion.identity;
+
+            // An item that originally sat in a hand but lost it (carried over from a
+            // previous level, whose player was destroyed) reuses its captured hand
+            // pose in the new hand; a free-standing item attaches at the origin.
+            transform.localPosition = hadHolder ? heldLocalPosition : Vector3.zero;
+            transform.localRotation = hadHolder ? heldLocalRotation : Quaternion.identity;
         }
 
         // Function turns on only while equipped, whether or not there's a hand.
