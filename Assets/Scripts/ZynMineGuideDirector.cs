@@ -9,8 +9,9 @@ using UnityEngine.InputSystem;
 /// scene: talking to him again (F, with the usual outline + question mark) makes him
 /// confidently mark where the mines are... by picking COMPLETELY RANDOM objects under
 /// the Mine Field parent. He genuinely can't tell a Mine from a DirtPile — Glow Count
-/// objects get a coloured outline glow, which stays until the player asks him to guide
-/// again, at which point he re-rolls a fresh random set.
+/// objects get a coloured outline glow, which stays for the rest of the level. He only
+/// guides once: after that conversation all of his dialogue is done, so the question
+/// mark and outline are removed for good.
 ///
 /// The glow is the same trick as <see cref="InteractableHighlight"/>: four solid-colour
 /// copies of the sprite offset up/down/left/right, drawn just behind it so only their
@@ -42,7 +43,7 @@ public class ZynMineGuideDirector : MonoBehaviour
     [Tooltip("Name shown in the dialogue box.")]
     [SerializeField] private string speakerName = "Zyn";
 
-    [Tooltip("Said every time Zyn is asked for guidance, right before he marks his " +
+    [Tooltip("Said when Zyn is asked for guidance, right before he marks his " +
              "random picks.")]
     [TextArea(2, 4)]
     [SerializeField] private string[] guideLines =
@@ -52,7 +53,7 @@ public class ZynMineGuideDirector : MonoBehaviour
     };
 
     [Header("Glow")]
-    [Tooltip("How many Mine Field objects glow each time Zyn guides.")]
+    [Tooltip("How many Mine Field objects glow when Zyn guides.")]
     [SerializeField] private int glowCount = 3;
 
     [Tooltip("Colour of the outline glow.")]
@@ -67,7 +68,7 @@ public class ZynMineGuideDirector : MonoBehaviour
     {
         public SpriteRenderer target;
         public int baseSortingOrder;
-        public GameObject[] outlines;
+        public SpriteRenderer[] outlines;
     }
 
     private PlayerMovement player;
@@ -131,52 +132,49 @@ public class ZynMineGuideDirector : MonoBehaviour
     }
 
     // Wait near Zyn → he talks big → Glow Count random Mine Field objects light up.
-    // Repeats forever; each ask re-rolls the set. Mirrors ZynKeyTrainingDirector's
-    // beacon behaviour.
+    // One guidance only: that conversation is the last of Zyn's dialogue, so once it has
+    // played the question mark and outline are removed for good.
     private IEnumerator GuideLoop()
     {
         // The F press that closed the intro's last dialogue box must not count as the
         // first "guide me" press, so skip the frame it happened on.
         yield return null;
 
-        while (true)
+        // --- wait for the player to come talk to Zyn ---
+        bool guideRequested = false;
+        while (!guideRequested)
         {
-            // --- wait for the player to come talk to Zyn ---
-            bool guideRequested = false;
-            while (!guideRequested)
-            {
-                bool dialogueActive = DialogueManager.Instance.IsDialogueActive;
-                bool inRange = Vector2.Distance(player.transform.position, zyn.position) <= interactRange;
-                bool canInteract = inRange && !dialogueActive && zyn.gameObject.activeInHierarchy;
-
-                if (zynHighlight != null)
-                {
-                    zynHighlight.SetShown(canInteract, !dialogueActive);
-                }
-
-                if (canInteract && InteractPressed())
-                {
-                    guideRequested = true;
-                }
-
-                yield return null;
-            }
+            bool dialogueActive = DialogueManager.Instance.IsDialogueActive;
+            bool inRange = Vector2.Distance(player.transform.position, zyn.position) <= interactRange;
+            bool canInteract = inRange && !dialogueActive && zyn.gameObject.activeInHierarchy;
 
             if (zynHighlight != null)
             {
-                zynHighlight.SetShown(false, false);
+                zynHighlight.SetShown(canInteract, !dialogueActive);
             }
 
-            // --- Zyn "guides": big talk, then completely random picks ---
-            yield return Say(guideLines);
-            MarkRandomObjects();
+            if (canInteract && InteractPressed())
+            {
+                guideRequested = true;
+            }
 
             yield return null;
         }
+
+        // All dialogue is completed after this conversation: hide the question mark and
+        // outline permanently.
+        if (zynHighlight != null)
+        {
+            zynHighlight.SetShown(false, false);
+        }
+
+        // --- Zyn "guides": big talk, then completely random picks ---
+        yield return Say(guideLines);
+        MarkRandomObjects();
     }
 
     // Picks Glow Count random visible children of the Mine Field parent — Mines or
-    // DirtPiles, no idea which — and outlines them. The previous set goes back to normal.
+    // DirtPiles, no idea which — and outlines them.
     private void MarkRandomObjects()
     {
         ClearMarks();
@@ -234,7 +232,7 @@ public class ZynMineGuideDirector : MonoBehaviour
         {
             target = target,
             baseSortingOrder = target.sortingOrder,
-            outlines = new GameObject[directions.Length],
+            outlines = new SpriteRenderer[directions.Length],
         };
         int outlineOrder = mark.baseSortingOrder + 1;
         target.sortingOrder = mark.baseSortingOrder + 2;
@@ -256,10 +254,33 @@ public class ZynMineGuideDirector : MonoBehaviour
             outline.sortingLayerID = target.sortingLayerID;
             outline.sortingOrder = outlineOrder;
 
-            mark.outlines[i] = outlineObject;
+            mark.outlines[i] = outline;
         }
 
         marks.Add(mark);
+    }
+
+    // Keep each outline copy matched to its target's current sprite, so a glowing mine
+    // that explodes shows the explosion frames in its outline instead of a stale mine
+    // sprite (same as InteractableHighlight does for animated NPCs).
+    private void LateUpdate()
+    {
+        foreach (Mark mark in marks)
+        {
+            if (mark.target == null)
+            {
+                continue;
+            }
+
+            foreach (SpriteRenderer outline in mark.outlines)
+            {
+                if (outline != null)
+                {
+                    outline.sprite = mark.target.sprite;
+                    outline.flipX = mark.target.flipX;
+                }
+            }
+        }
     }
 
     private void ClearMarks()
@@ -273,11 +294,11 @@ public class ZynMineGuideDirector : MonoBehaviour
             }
 
             mark.target.sortingOrder = mark.baseSortingOrder;
-            foreach (GameObject outline in mark.outlines)
+            foreach (SpriteRenderer outline in mark.outlines)
             {
                 if (outline != null)
                 {
-                    Destroy(outline);
+                    Destroy(outline.gameObject);
                 }
             }
         }

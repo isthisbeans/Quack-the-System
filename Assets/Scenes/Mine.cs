@@ -49,13 +49,6 @@ public class Mine : MonoBehaviour
             return;
         }
 
-        // Wait out any invulnerability window (e.g. from a recent enemy hit) before
-        // going off, so the one-shot explosion never fizzles harmlessly.
-        if (playerHealth.IsInvulnerable)
-        {
-            return;
-        }
-
         if (Vector2.Distance(transform.position, target.position) <= triggerRange)
         {
             Explode();
@@ -65,6 +58,8 @@ public class Mine : MonoBehaviour
     private void Explode()
     {
         exploded = true;
+        // No effect during the post-hit invulnerability window: stepping on a second
+        // mine right after a hit costs the mine, not another heart.
         playerHealth.TakeDamage(damage);
 
         if (explosionAnimation != null)
