@@ -10,7 +10,8 @@ using UnityEngine.InputSystem;
 ///
 ///   1. Talking to Zyn (F, with the usual outline + question mark) launches the
 ///      <see cref="KeyDataTrainingController"/> drag-and-drop mini-game, using the data
-///      chips edited on this component.
+///      chips edited on this component. Its LEAVE button backs out without a result —
+///      Zyn stays put and offers the training again on the next talk.
 ///   2. WIN — the GoldKey object appears, and Zyn walks to it to guide the player there.
 ///   3. LOSE — Zyn walks to the blue robot ("I need to consult a colleague...") and
 ///      waits there; talking to it again replays the mini-game. Repeats until won.
@@ -79,6 +80,14 @@ public class ZynKeyTrainingDirector : MonoBehaviour
     [SerializeField] private string[] retryLines =
     {
         "Model wiped clean. Let's try again — verified data only this time!",
+    };
+
+    [Tooltip("Said when the player leaves the mini-game with the LEAVE button. Zyn stays " +
+             "put and offers the training again on the next talk.")]
+    [TextArea(2, 4)]
+    [SerializeField] private string[] notReadyLines =
+    {
+        "No rush. Come talk to me when you're ready to feed me clean data.",
     };
 
     [Header("Mini-game data")]
@@ -191,7 +200,6 @@ public class ZynKeyTrainingDirector : MonoBehaviour
 
             // --- Zyn offers the training, then the mini-game runs ---
             string[] intro = firstOfferMade ? retryLines : offerLines;
-            firstOfferMade = true;
             yield return Say(intro);
 
             // Freeze the duck while the overlay is up — WASD isn't captured by the UI.
@@ -199,13 +207,25 @@ public class ZynKeyTrainingDirector : MonoBehaviour
 
             bool finished = false;
             bool won = false;
-            KeyDataTrainingController.Launch(result => { finished = true; won = result; }, chips);
+            bool left = false;
+            KeyDataTrainingController.Launch(result => { finished = true; won = result; }, chips,
+                () => { finished = true; left = true; });
             while (!finished)
             {
                 yield return null;
             }
 
             player.SetMovementLocked(false);
+
+            // Backed out with LEAVE: no win, no loss. Zyn stays put, the next talk
+            // makes the same offer again (not the "model wiped" retry lines).
+            if (left)
+            {
+                yield return Say(notReadyLines);
+                continue;
+            }
+
+            firstOfferMade = true;
 
             if (won)
             {

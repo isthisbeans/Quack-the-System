@@ -25,7 +25,8 @@ using UnityEngine.UI;
 /// Wiring: drop this on an empty GameObject in a scene and press Play (it builds the
 /// Canvas and an EventSystem if missing) — standalone, the result screen offers RETRY /
 /// PLAY AGAIN. Or spawn it from a level with <see cref="Launch"/>, and the result screen
-/// shows CONTINUE which reports win/lose to the callback and closes the overlay.
+/// shows CONTINUE which reports win/lose to the callback and closes the overlay; a LEAVE
+/// button in the corner lets the player back out early with no result.
 /// </summary>
 public class KeyDataTrainingController : MonoBehaviour
 {
@@ -41,14 +42,17 @@ public class KeyDataTrainingController : MonoBehaviour
     /// destroys itself and <paramref name="onCompleted"/> runs with true = won.
     /// Pass <paramref name="customChips"/> to play with your own data set (e.g. the one
     /// edited on a ZynKeyTrainingDirector); null/empty = the default set.
+    /// Pass <paramref name="onLeft"/> to show a LEAVE button that closes the overlay
+    /// without training — no win, no loss — and runs that callback instead.
     /// </summary>
     public static KeyDataTrainingController Launch(System.Action<bool> onCompleted,
-        List<ChipData> customChips = null)
+        List<ChipData> customChips = null, System.Action onLeft = null)
     {
         var go = new GameObject("KeyDataTraining");
         go.SetActive(false); // hold Awake until the fields below are set
         var controller = go.AddComponent<KeyDataTrainingController>();
         controller.onCompleted = onCompleted;
+        controller.onLeft = onLeft;
         if (customChips != null && customChips.Count > 0)
         {
             controller.chips = customChips;
@@ -108,6 +112,7 @@ public class KeyDataTrainingController : MonoBehaviour
     private TMP_Text resultLabel;
     private Button trainButton;
     private Button continueButton;
+    private Button leaveButton;
     private Transform poolContent;
     private Transform zoneContent;
     private Image zonePanel;
@@ -120,6 +125,9 @@ public class KeyDataTrainingController : MonoBehaviour
 
     // Set via Launch(): runs when the player presses CONTINUE on the result screen.
     private System.Action<bool> onCompleted;
+
+    // Set via Launch(): runs when the player presses LEAVE instead of training.
+    private System.Action onLeft;
 
     private void Awake()
     {
@@ -139,6 +147,7 @@ public class KeyDataTrainingController : MonoBehaviour
 
         trainButton.onClick.AddListener(OnTrainPressed);
         continueButton.onClick.AddListener(OnContinuePressed);
+        leaveButton.onClick.AddListener(OnLeavePressed);
     }
 
     private void OnDestroy()
@@ -248,8 +257,21 @@ public class KeyDataTrainingController : MonoBehaviour
         }
 
         trainButton.gameObject.SetActive(false);
+        leaveButton.gameObject.SetActive(false);
         SetContinueLabel();
         continueButton.gameObject.SetActive(true);
+    }
+
+    private void OnLeavePressed()
+    {
+        if (finished) return;
+
+        // No training happened: close the overlay and report neither a win nor a loss.
+        var callback = onLeft;
+        onLeft = null;
+        onCompleted = null;
+        Destroy(gameObject); // takes the runtime-built canvas (a child) with it
+        callback?.Invoke();
     }
 
     private void OnContinuePressed()
@@ -291,6 +313,7 @@ public class KeyDataTrainingController : MonoBehaviour
         resultLabel.text = string.Empty;
         continueButton.gameObject.SetActive(false);
         trainButton.gameObject.SetActive(true);
+        leaveButton.gameObject.SetActive(onLeft != null);
     }
 
     // ----------------------------------------------------------------- drag & drop
@@ -470,6 +493,15 @@ public class KeyDataTrainingController : MonoBehaviour
         continueButton = CreateButton("ContinueButton", panel.transform, buttonSprite, NeonIndigo, "CONTINUE >");
         Anchor((RectTransform)continueButton.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 46), new Vector2(340, 72));
         continueButton.gameObject.SetActive(false);
+
+        // LEAVE (top-right corner): backs out of the training without a win or a loss.
+        // Only offered when launched from a level — standalone has nowhere to go back to.
+        Sprite leaveSprite = MakeNeonPanelSprite(64, 12, 3, ButtonFill, NeonMagenta);
+        leaveButton = CreateButton("LeaveButton", panel.transform, leaveSprite, NeonMagenta, "< LEAVE");
+        var leaveLabel = leaveButton.GetComponentInChildren<TMP_Text>();
+        if (leaveLabel != null) leaveLabel.fontSize = 26;
+        Anchor((RectTransform)leaveButton.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-138, -56), new Vector2(220, 58));
+        leaveButton.gameObject.SetActive(onLeft != null);
 
         // The chips themselves, shuffled so correct/junk aren't grouped.
         var order = new List<ChipData>(chips);
