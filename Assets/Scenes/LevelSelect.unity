@@ -1019,7 +1019,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelNodeButton
   levelIndex: 1
-  sceneName: 
+  sceneName: Level 2
   unlockedColor: {r: 1, g: 1, b: 1, a: 1}
   lockedColor: {r: 0.35, g: 0.35, b: 0.35, a: 1}
   unlockedLabelColor: {r: 1, g: 1, b: 1, a: 1}
@@ -1159,7 +1159,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelNodeButton
   levelIndex: 3
-  sceneName: 
+  sceneName: Level 4
   unlockedColor: {r: 0.9, g: 0.15, b: 0.15, a: 1}
   lockedColor: {r: 0.45, g: 0.1, b: 0.1, a: 1}
   unlockedLabelColor: {r: 0.95, g: 0.2, b: 0.2, a: 1}
@@ -1671,7 +1671,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelNodeButton
   levelIndex: 2
-  sceneName: 
+  sceneName: Level 3
   unlockedColor: {r: 1, g: 1, b: 1, a: 1}
   lockedColor: {r: 0.35, g: 0.35, b: 0.35, a: 1}
   unlockedLabelColor: {r: 1, g: 1, b: 1, a: 1}

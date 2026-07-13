@@ -46866,11 +46866,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 952a4f36261db1742b6d1ed3eff52a18, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelExitDoor
-  levelIndex: 0
+  levelIndex: 2
   levelFinishedCanvas: {fileID: 422951872}
   nextButton: {fileID: 1764416739}
   exitButton: {fileID: 1706224129}
-  nextSceneName: 
+  nextSceneName: Level 4
   exitSceneName: LevelSelect
   pauseGameWhileOpen: 1
   hideOtherUI: 1

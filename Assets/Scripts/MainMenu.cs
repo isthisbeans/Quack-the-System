@@ -30,15 +30,27 @@ public class MainMenu : MonoBehaviour
     [Tooltip("Panel toggled by the Options button. Leave empty if you don't have one yet.")]
     [SerializeField] private GameObject optionsPanel;
 
+    [Tooltip("Button inside the options panel that wipes saved player progress.")]
+    [SerializeField] private Button resetProgressButton;
+    [Tooltip("Button inside the options panel that closes it.")]
+    [SerializeField] private Button returnButton;
+
+    [SerializeField] private string resetProgressButtonName = "Reset";
+    [SerializeField] private string returnButtonName = "Return";
+
     private void Awake()
     {
         if (playButton == null) playButton = FindButton(playButtonName);
         if (optionsButton == null) optionsButton = FindButton(optionsButtonName);
         if (quitButton == null) quitButton = FindButton(quitButtonName);
+        if (resetProgressButton == null) resetProgressButton = FindButtonInOptionsPanel(resetProgressButtonName);
+        if (returnButton == null) returnButton = FindButtonInOptionsPanel(returnButtonName);
 
         if (playButton != null) playButton.onClick.AddListener(OnPlayPressed);
         if (optionsButton != null) optionsButton.onClick.AddListener(OnOptionsPressed);
         if (quitButton != null) quitButton.onClick.AddListener(OnQuitPressed);
+        if (resetProgressButton != null) resetProgressButton.onClick.AddListener(OnResetProgressPressed);
+        if (returnButton != null) returnButton.onClick.AddListener(OnReturnPressed);
     }
 
     private static Button FindButton(string objectName)
@@ -46,6 +58,20 @@ public class MainMenu : MonoBehaviour
         if (string.IsNullOrEmpty(objectName)) return null;
         var go = GameObject.Find(objectName);
         return go != null ? go.GetComponent<Button>() : null;
+    }
+
+    // Searches the options panel's children instead of the whole scene, so the
+    // buttons are still found when the panel starts inactive (GameObject.Find
+    // only sees active objects).
+    private Button FindButtonInOptionsPanel(string objectName)
+    {
+        if (string.IsNullOrEmpty(objectName)) return null;
+        if (optionsPanel != null)
+        {
+            var child = optionsPanel.transform.Find(objectName);
+            if (child != null) return child.GetComponent<Button>();
+        }
+        return FindButton(objectName);
     }
 
     /// <summary>Load the Level Selection scene.</summary>
@@ -70,6 +96,22 @@ public class MainMenu : MonoBehaviour
         else
         {
             Debug.Log("MainMenu: Options pressed (no options panel assigned yet).");
+        }
+    }
+
+    /// <summary>Wipe saved player progress back to "only Stage 1 unlocked".</summary>
+    public void OnResetProgressPressed()
+    {
+        ProgressManager.ResetSavedProgress();
+        Debug.Log("MainMenu: player progress has been reset.");
+    }
+
+    /// <summary>Close the options panel.</summary>
+    public void OnReturnPressed()
+    {
+        if (optionsPanel != null)
+        {
+            optionsPanel.SetActive(false);
         }
     }
 

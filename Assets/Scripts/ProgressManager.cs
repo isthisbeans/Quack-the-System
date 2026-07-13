@@ -69,4 +69,21 @@ public class ProgressManager : MonoBehaviour
         PlayerPrefs.Save();
         OnProgressChanged?.Invoke();
     }
+
+    /// <summary>
+    /// Static variant of <see cref="ResetProgress"/> that also works when no
+    /// ProgressManager instance exists (e.g. resetting from the main menu before
+    /// any gameplay scene has been loaded).
+    /// </summary>
+    public static void ResetSavedProgress()
+    {
+        if (Instance != null)
+        {
+            Instance.ResetProgress();
+            return;
+        }
+
+        PlayerPrefs.DeleteKey(HighestUnlockedKey);
+        PlayerPrefs.Save();
+    }
 }
