@@ -556,6 +556,7 @@ GameObject:
   - component: {fileID: 104127420}
   - component: {fileID: 104127421}
   - component: {fileID: 104127422}
+  - component: {fileID: 104127423}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1042,6 +1043,21 @@ MonoBehaviour:
   exitSceneName: LevelSelect
   pauseGameWhileDead: 1
   hideOtherUI: 1
+--- !u!114 &104127423
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104127408}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe78480bbaa04395ac2b1532b3613bdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightSource2D
+  radius: 6
+  intensity: 1
+  color: {r: 1, g: 0.9607843, b: 0.8509804, a: 1}
 --- !u!1 &205826605
 GameObject:
   m_ObjectHideFlags: 0
@@ -4842,6 +4858,7 @@ GameObject:
   - component: {fileID: 519420031}
   - component: {fileID: 519420029}
   - component: {fileID: 519420033}
+  - component: {fileID: 519420034}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -4955,6 +4972,26 @@ MonoBehaviour:
       m_PostInfinity: 2
       m_RotationOrder: 4
   CustomBlends: {fileID: 0}
+--- !u!114 &519420034
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519420028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19c9f1672e5f45abad481728abc105d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FogLight2DEffect
+  shader: {fileID: 4800000, guid: 9c9cf9bdc6774e1ba61894fe37e12da7, type: 3}
+  ambientIntensity: 0.957
+  ambientColor: {r: 0.55, g: 0.62, b: 0.8, a: 1}
+  fogColor: {r: 0.72, g: 0.76, b: 0.85, a: 1}
+  fogOpacity: 0.054
+  fogScale: 0.12
+  fogWind: {x: 0.35, y: 0.08}
+  fogLightCut: 0.67
 --- !u!1 &594487346
 GameObject:
   m_ObjectHideFlags: 0
@@ -5496,6 +5533,8 @@ MonoBehaviour:
   - Stop.
   - Your authorization is incomplete.
   - Someone nearby has information you require. Find them first.
+  tipLines: []
+  tipSpeakerName: Zyn
   requiredKey: {fileID: 0}
   lockedSpeakerName: Locked Door
   lockedLines:
@@ -14795,6 +14834,7 @@ GameObject:
   - component: {fileID: 1582621117}
   - component: {fileID: 1582621118}
   - component: {fileID: 1582621119}
+  - component: {fileID: 1582621120}
   m_Layer: 0
   m_Name: Ironjaw
   m_TagString: Untagged
@@ -14830,6 +14870,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Target
   maxHealth: 20
   deathEffect: {fileID: 0}
+  deathAnimation: {fileID: 7400000, guid: 076fbd3b460587a449c8cc147dfddaf9, type: 2}
   hitFlashColor: {r: 1, g: 0, b: 0, a: 1}
   hitFlashDuration: 0.1
 --- !u!70 &1582621113
@@ -15082,6 +15123,21 @@ MonoBehaviour:
   nameFont: {fileID: 11400000, guid: 88c0d5410205df24f9c8df046286773c, type: 2}
   nameFontSize: 60
   nameColor: {r: 1, g: 1, b: 1, a: 1}
+--- !u!114 &1582621120
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1582621110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe78480bbaa04395ac2b1532b3613bdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightSource2D
+  radius: 5
+  intensity: 2
+  color: {r: 0.7631535, g: 0.98039216, b: 0.066666685, a: 1}
 --- !u!1 &1614071156
 GameObject:
   m_ObjectHideFlags: 0

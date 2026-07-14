@@ -1772,9 +1772,16 @@ MonoBehaviour:
   appearDelay: 10
   minSpawnDistance: 10
   maxSpawnDistance: 15
+  maxPlayerDistance: 12
+  maxTimeVisible: 15
+  relocateDelay: 0.75
   wanderSpeed: 1.5
   wanderRadius: 3
   retargetInterval: 2
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  clearanceRadius: 0.25
   outlineColor: {r: 1, g: 1, b: 1, a: 1}
   outlineThickness: 0.05
 --- !u!1001 &303567132
@@ -2757,6 +2764,7 @@ MonoBehaviour:
   dialogueLines:
   - Beep! Systems online.
   - I'm Zyn, your assistant robot. I'll be tagging along from here.
+  stayAfterDialogue: 0
 --- !u!4 &375450162
 Transform:
   m_ObjectHideFlags: 0
@@ -3431,6 +3439,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Target
   maxHealth: 5
   deathEffect: {fileID: 0}
+  deathAnimation: {fileID: 0}
   hitFlashColor: {r: 1, g: 0, b: 0, a: 1}
   hitFlashDuration: 0.1
 --- !u!70 &740753470
@@ -6211,6 +6220,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Target
   maxHealth: 3
   deathEffect: {fileID: 0}
+  deathAnimation: {fileID: 7400000, guid: 076fbd3b460587a449c8cc147dfddaf9, type: 2}
   hitFlashColor: {r: 1, g: 0, b: 0, a: 1}
   hitFlashDuration: 0.1
 --- !u!70 &1846946638

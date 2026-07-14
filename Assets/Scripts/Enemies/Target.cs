@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
 
 /// <summary>
 /// A shootable target. Takes damage from <see cref="Bullet"/>s and is destroyed when
@@ -15,6 +17,10 @@ public class Target : MonoBehaviour
 
     [Tooltip("Optional effect to spawn when the target dies (explosion, etc.).")]
     [SerializeField] private GameObject deathEffect;
+
+    [Tooltip("Optional animation clip played on this target when it dies. " +
+             "The target is destroyed once the clip finishes.")]
+    [SerializeField] private AnimationClip deathAnimation;
 
     [Tooltip("Color the sprite flashes to when hit.")]
     [SerializeField] private Color hitFlashColor = Color.white;
@@ -38,6 +44,8 @@ public class Target : MonoBehaviour
     private SpriteRenderer spriteRenderer;
     private Color baseColor = Color.white;
     private Coroutine flashRoutine;
+    private bool isDead;
+    private PlayableGraph deathGraph;
 
     private void Awake()
     {
@@ -76,6 +84,11 @@ public class Target : MonoBehaviour
 
     public void TakeDamage(float amount)
     {
+        if (isDead)
+        {
+            return;
+        }
+
         // Getting shot makes the enemy notice and chase the player, even from across the map.
         if (TryGetComponent<EnemyFollow>(out var follow))
         {
@@ -118,12 +131,61 @@ public class Target : MonoBehaviour
 
     private void Die()
     {
+        isDead = true;
         OnDied?.Invoke();
 
         if (deathEffect != null)
         {
             Instantiate(deathEffect, transform.position, Quaternion.identity);
         }
+
+        if (deathAnimation != null)
+        {
+            StartCoroutine(DeathAnimationRoutine());
+            return;
+        }
+
         Destroy(gameObject);
+    }
+
+    private IEnumerator DeathAnimationRoutine()
+    {
+        // The corpse shouldn't chase the player or soak up bullets while the clip plays.
+        foreach (var col in GetComponents<Collider2D>())
+        {
+            col.enabled = false;
+        }
+        if (TryGetComponent<EnemyFollow>(out var follow))
+        {
+            follow.enabled = false;
+        }
+        if (flashRoutine != null)
+        {
+            StopCoroutine(flashRoutine);
+            flashRoutine = null;
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.color = baseColor;
+            }
+        }
+
+        if (!TryGetComponent<Animator>(out var animator))
+        {
+            animator = gameObject.AddComponent<Animator>();
+        }
+        AnimationPlayableUtilities.PlayClip(animator, deathAnimation, out deathGraph);
+
+        yield return new WaitForSeconds(deathAnimation.length);
+
+        Destroy(gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        // Playable graphs aren't cleaned up with the GameObject.
+        if (deathGraph.IsValid())
+        {
+            deathGraph.Destroy();
+        }
     }
 }

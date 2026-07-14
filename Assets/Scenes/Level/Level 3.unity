@@ -375,6 +375,7 @@ GameObject:
   - component: {fileID: 91805198}
   - component: {fileID: 91805197}
   - component: {fileID: 91805201}
+  - component: {fileID: 91805202}
   m_Layer: 0
   m_Name: Zyn
   m_TagString: Untagged
@@ -525,6 +526,21 @@ MonoBehaviour:
   headOffset: 0.15
   bobAmount: 0.06
   bobSpeed: 4
+--- !u!114 &91805202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 91805196}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe78480bbaa04395ac2b1532b3613bdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightSource2D
+  radius: 4
+  intensity: 1
+  color: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &104127408
 GameObject:
   m_ObjectHideFlags: 0
@@ -546,6 +562,7 @@ GameObject:
   - component: {fileID: 104127420}
   - component: {fileID: 104127421}
   - component: {fileID: 104127422}
+  - component: {fileID: 1929292902}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1048,6 +1065,7 @@ GameObject:
   - component: {fileID: 143900424}
   - component: {fileID: 143900423}
   - component: {fileID: 143900422}
+  - component: {fileID: 143900430}
   m_Layer: 0
   m_Name: robotRed (1)
   m_TagString: Untagged
@@ -1121,6 +1139,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Target
   maxHealth: 3
   deathEffect: {fileID: 0}
+  deathAnimation: {fileID: 7400000, guid: 076fbd3b460587a449c8cc147dfddaf9, type: 2}
   hitFlashColor: {r: 1, g: 0, b: 0, a: 1}
   hitFlashDuration: 0.1
 --- !u!70 &143900426
@@ -1261,6 +1280,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &143900430
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 143900421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe78480bbaa04395ac2b1532b3613bdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightSource2D
+  radius: 3
+  intensity: 2
+  color: {r: 0.98039216, g: 0.09803922, b: 0.06666667, a: 1}
 --- !u!1 &156886816
 GameObject:
   m_ObjectHideFlags: 0
@@ -34122,6 +34156,7 @@ GameObject:
   - component: {fileID: 519420031}
   - component: {fileID: 519420029}
   - component: {fileID: 519420033}
+  - component: {fileID: 1929292901}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -46679,6 +46714,7 @@ GameObject:
   - component: {fileID: 1038043996}
   - component: {fileID: 1038043995}
   - component: {fileID: 1038043994}
+  - component: {fileID: 1038043999}
   m_Layer: 0
   m_Name: robotBlue (1)
   m_TagString: Untagged
@@ -46820,6 +46856,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1038043999
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1038043993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe78480bbaa04395ac2b1532b3613bdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightSource2D
+  radius: 4
+  intensity: 1
+  color: {r: 0.17056793, g: 1, b: 1, a: 1}
 --- !u!1 &1060844998
 GameObject:
   m_ObjectHideFlags: 0
@@ -47100,6 +47151,8 @@ MonoBehaviour:
   - Stop.
   - Your authorization is incomplete.
   - Someone nearby has information you require. Find them first.
+  tipLines: []
+  tipSpeakerName: Zyn
   requiredKey: {fileID: 1930080388}
   lockedSpeakerName: Locked Door
   lockedLines:
@@ -47559,6 +47612,7 @@ GameObject:
   - component: {fileID: 1188336900}
   - component: {fileID: 1188336899}
   - component: {fileID: 1188336898}
+  - component: {fileID: 1188336903}
   m_Layer: 0
   m_Name: robotBlue
   m_TagString: Untagged
@@ -47583,7 +47637,10 @@ MonoBehaviour:
   oneShot: 0
   speakerName: Opus
   lines:
-  - The church is hiding something important. Investigate carefully.
+  - 'Something valuable lies beneath the church.
+
+'
+  - You won't find it by looking above ground.
 --- !u!114 &1188336899
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -47700,6 +47757,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1188336903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1188336897}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe78480bbaa04395ac2b1532b3613bdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightSource2D
+  radius: 4
+  intensity: 1
+  color: {r: 0.17056793, g: 1, b: 1, a: 1}
 --- !u!1 &1250571631
 GameObject:
   m_ObjectHideFlags: 0
@@ -47892,6 +47964,7 @@ GameObject:
   - component: {fileID: 1297643333}
   - component: {fileID: 1297643332}
   - component: {fileID: 1297643331}
+  - component: {fileID: 1297643341}
   m_Layer: 0
   m_Name: robotFire (1)
   m_TagString: Untagged
@@ -48022,6 +48095,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Target
   maxHealth: 5
   deathEffect: {fileID: 0}
+  deathAnimation: {fileID: 7400000, guid: 076fbd3b460587a449c8cc147dfddaf9, type: 2}
   hitFlashColor: {r: 1, g: 0, b: 0, a: 1}
   hitFlashDuration: 0.1
 --- !u!70 &1297643337
@@ -48162,6 +48236,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1297643341
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1297643330}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe78480bbaa04395ac2b1532b3613bdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightSource2D
+  radius: 3
+  intensity: 2
+  color: {r: 0.98039216, g: 0.41568628, b: 0.06666667, a: 1}
 --- !u!1 &1366143913
 GameObject:
   m_ObjectHideFlags: 0
@@ -48414,6 +48503,7 @@ GameObject:
   - component: {fileID: 1401049784}
   - component: {fileID: 1401049783}
   - component: {fileID: 1401049782}
+  - component: {fileID: 1401049787}
   m_Layer: 0
   m_Name: robotBlue (2)
   m_TagString: Untagged
@@ -48555,6 +48645,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1401049787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1401049781}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe78480bbaa04395ac2b1532b3613bdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightSource2D
+  radius: 4
+  intensity: 1
+  color: {r: 0.17056793, g: 1, b: 1, a: 1}
 --- !u!1 &1423822049
 GameObject:
   m_ObjectHideFlags: 0
@@ -48838,6 +48943,7 @@ GameObject:
   - component: {fileID: 1476711553}
   - component: {fileID: 1476711552}
   - component: {fileID: 1476711551}
+  - component: {fileID: 1476711556}
   m_Layer: 0
   m_Name: robotBlue (4)
   m_TagString: Untagged
@@ -48979,6 +49085,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1476711556
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1476711550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe78480bbaa04395ac2b1532b3613bdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightSource2D
+  radius: 4
+  intensity: 1
+  color: {r: 0.17056793, g: 1, b: 1, a: 1}
 --- !u!1 &1545254223
 GameObject:
   m_ObjectHideFlags: 0
@@ -49817,6 +49938,7 @@ GameObject:
   - component: {fileID: 1761901447}
   - component: {fileID: 1761901446}
   - component: {fileID: 1761901445}
+  - component: {fileID: 1761901453}
   m_Layer: 0
   m_Name: robotRed
   m_TagString: Untagged
@@ -49890,6 +50012,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Target
   maxHealth: 3
   deathEffect: {fileID: 0}
+  deathAnimation: {fileID: 7400000, guid: 076fbd3b460587a449c8cc147dfddaf9, type: 2}
   hitFlashColor: {r: 1, g: 0, b: 0, a: 1}
   hitFlashDuration: 0.1
 --- !u!70 &1761901449
@@ -50030,6 +50153,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1761901453
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1761901444}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe78480bbaa04395ac2b1532b3613bdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightSource2D
+  radius: 3
+  intensity: 2
+  color: {r: 0.98039216, g: 0.09803922, b: 0.06666667, a: 1}
 --- !u!1 &1764416737
 GameObject:
   m_ObjectHideFlags: 0
@@ -50397,6 +50535,7 @@ GameObject:
   - component: {fileID: 1885051815}
   - component: {fileID: 1885051814}
   - component: {fileID: 1885051813}
+  - component: {fileID: 1885051823}
   m_Layer: 0
   m_Name: robotFire
   m_TagString: Untagged
@@ -50527,6 +50666,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Target
   maxHealth: 5
   deathEffect: {fileID: 0}
+  deathAnimation: {fileID: 7400000, guid: 076fbd3b460587a449c8cc147dfddaf9, type: 2}
   hitFlashColor: {r: 1, g: 0, b: 0, a: 1}
   hitFlashDuration: 0.1
 --- !u!70 &1885051819
@@ -50667,6 +50807,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1885051823
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1885051812}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe78480bbaa04395ac2b1532b3613bdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightSource2D
+  radius: 3
+  intensity: 2
+  color: {r: 0.98039216, g: 0.41568628, b: 0.06666667, a: 1}
 --- !u!1 &1887991572
 GameObject:
   m_ObjectHideFlags: 0
@@ -163688,6 +163843,41 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!114 &1929292901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519420028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19c9f1672e5f45abad481728abc105d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FogLight2DEffect
+  shader: {fileID: 4800000, guid: 9c9cf9bdc6774e1ba61894fe37e12da7, type: 3}
+  ambientIntensity: 0.899
+  ambientColor: {r: 0.55, g: 0.62, b: 0.8, a: 1}
+  fogColor: {r: 0.72, g: 0.76, b: 0.85, a: 1}
+  fogOpacity: 0.062
+  fogScale: 0.12
+  fogWind: {x: 0.35, y: 0.08}
+  fogLightCut: 0
+--- !u!114 &1929292902
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104127408}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe78480bbaa04395ac2b1532b3613bdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightSource2D
+  radius: 6
+  intensity: 1
+  color: {r: 1, g: 0.96, b: 0.85, a: 1}
 --- !u!1 &1930080387
 GameObject:
   m_ObjectHideFlags: 0
@@ -163701,6 +163891,7 @@ GameObject:
   - component: {fileID: 1930080389}
   - component: {fileID: 1930080388}
   - component: {fileID: 1930080392}
+  - component: {fileID: 1930080393}
   m_Layer: 0
   m_Name: GoldKey
   m_TagString: Untagged
@@ -163866,6 +164057,21 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.5862069, y: 1}
   m_EdgeRadius: 0
+--- !u!114 &1930080393
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1930080387}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe78480bbaa04395ac2b1532b3613bdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightSource2D
+  radius: 4
+  intensity: 3
+  color: {r: 1, g: 0.9319652, b: 0.18227744, a: 1}
 --- !u!1 &1934916195
 GameObject:
   m_ObjectHideFlags: 0
@@ -186937,6 +187143,7 @@ GameObject:
   - component: {fileID: 1974106670}
   - component: {fileID: 1974106669}
   - component: {fileID: 1974106668}
+  - component: {fileID: 1974106673}
   m_Layer: 0
   m_Name: robotBlue (3)
   m_TagString: Untagged
@@ -187078,6 +187285,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1974106673
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1974106667}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe78480bbaa04395ac2b1532b3613bdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightSource2D
+  radius: 4
+  intensity: 1
+  color: {r: 0.17056793, g: 1, b: 1, a: 1}
 --- !u!1 &1979555821
 GameObject:
   m_ObjectHideFlags: 0
