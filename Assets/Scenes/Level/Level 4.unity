@@ -15053,7 +15053,9 @@ MonoBehaviour:
   - The System assigned me to guard this cemetery. No one passes without my permission.
   - Come then, little duck. Let's see if you're worth all the trouble.
   introGraceDelay: 2
-  phase2HealthFraction: 0.5
+  immuneBeforeIntro: 1
+  enablePhase2: 1
+  phase2RegenDuration: 2.5
   phase2Lines:
   - You actually hurt me? Hah...
   - The System forged this armor, but my rage is all mine.

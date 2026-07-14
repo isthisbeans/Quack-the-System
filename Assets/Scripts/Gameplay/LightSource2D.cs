@@ -27,6 +27,14 @@ public class LightSource2D : MonoBehaviour
     public float Intensity => intensity;
     public Color Color => color;
 
+    /// <summary>Set all light parameters at once; used when adding lights from code.</summary>
+    public void Configure(float radius, float intensity, Color color)
+    {
+        this.radius = radius;
+        this.intensity = intensity;
+        this.color = color;
+    }
+
     private void OnEnable()
     {
         if (!Active.Contains(this))

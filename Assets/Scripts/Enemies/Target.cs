@@ -40,6 +40,15 @@ public class Target : MonoBehaviour
     /// <summary>Raised once when health reaches zero, just before the target is destroyed.</summary>
     public event Action OnDied;
 
+    /// <summary>While true, all incoming damage is ignored (no flash, no aggro).</summary>
+    public bool Invulnerable { get; set; }
+
+    /// <summary>
+    /// While true, health can reach zero without the target dying — it just stays at
+    /// zero. Used by bosses that survive their first health bar (see IronjawAttack).
+    /// </summary>
+    public bool SuppressDeath { get; set; }
+
     private float health;
     private SpriteRenderer spriteRenderer;
     private Color baseColor = Color.white;
@@ -84,7 +93,7 @@ public class Target : MonoBehaviour
 
     public void TakeDamage(float amount)
     {
-        if (isDead)
+        if (isDead || Invulnerable)
         {
             return;
         }
@@ -98,13 +107,23 @@ public class Target : MonoBehaviour
         health = Mathf.Max(0f, health - amount);
         OnHealthChanged?.Invoke();
 
-        if (health <= 0f)
+        if (health <= 0f && !SuppressDeath)
         {
             Die();
             return;
         }
 
         Flash();
+    }
+
+    /// <summary>
+    /// Set health directly (clamped to 0..max), e.g. for a boss regenerating between
+    /// phases. Never triggers death; use <see cref="TakeDamage"/> for lethal damage.
+    /// </summary>
+    public void SetHealth(float value)
+    {
+        health = Mathf.Clamp(value, 0f, maxHealth);
+        OnHealthChanged?.Invoke();
     }
 
     private void Flash()

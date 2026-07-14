@@ -10,6 +10,11 @@ using UnityEngine;
 /// </summary>
 public class EnemyBullet : MonoBehaviour
 {
+    // Hostile shots glow red so they read as dangerous in the dark/fog.
+    private static readonly Color GlowColor = new Color(1f, 0.35f, 0.25f);
+    private const float GlowRadius = 2f;
+    private const float GlowIntensity = 0.6f;
+
     private Vector2 velocity;
     private float damage;
     private float hitRadius;
@@ -28,6 +33,11 @@ public class EnemyBullet : MonoBehaviour
 
         // Point the sprite along its direction of travel.
         transform.right = direction;
+
+        if (GetComponent<LightSource2D>() == null)
+        {
+            gameObject.AddComponent<LightSource2D>().Configure(GlowRadius, GlowIntensity, GlowColor);
+        }
 
         // Only the player has a PlayerMovement, so this reliably finds them.
         PlayerMovement player = FindAnyObjectByType<PlayerMovement>();

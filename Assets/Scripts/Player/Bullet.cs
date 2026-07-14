@@ -16,10 +16,28 @@ public class Bullet : MonoBehaviour
     [Tooltip("Damage dealt to a Target when this bullet hits it.")]
     [SerializeField] private float damage = 1f;
 
+    [Header("Glow")]
+    [Tooltip("Whether the bullet casts light while it flies (see FogLight2DEffect).")]
+    [SerializeField] private bool glow = true;
+
+    [Tooltip("Reach of the bullet's light, in world units.")]
+    [SerializeField] private float glowRadius = 2.5f;
+
+    [Tooltip("Brightness of the bullet's light.")]
+    [SerializeField] private float glowIntensity = 0.7f;
+
+    [Tooltip("Color of the bullet's light.")]
+    [SerializeField] private Color glowColor = new Color(1f, 0.9f, 0.6f);
+
     public float Damage => damage;
 
     private void Start()
     {
+        if (glow && GetComponent<LightSource2D>() == null)
+        {
+            gameObject.AddComponent<LightSource2D>().Configure(glowRadius, glowIntensity, glowColor);
+        }
+
         Destroy(gameObject, lifetime);
     }
 

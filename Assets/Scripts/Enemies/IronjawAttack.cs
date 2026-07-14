@@ -16,12 +16,15 @@ using UnityEngine;
 /// Before any of that, the croc can hold a short intro dialogue: it waits without
 /// attacking until the player first comes within <see cref="introTriggerRange"/>, speaks
 /// its <see cref="introLines"/> through the <see cref="DialogueManager"/>, and only then
-/// starts the fight (after <see cref="introGraceDelay"/> seconds of mercy).
+/// starts the fight (after <see cref="introGraceDelay"/> seconds of mercy). Until the
+/// dialogue is dismissed the croc is immune to damage, so the fight can't start early.
 ///
-/// The fight has two phases: when its health (read from the <see cref="Target"/> on this
-/// GameObject) drops to <see cref="phase2HealthFraction"/>, the croc holds fire, speaks
-/// its <see cref="phase2Lines"/>, takes on a tell-tale tint and comes back meaner —
-/// faster attacks, quicker projectiles, more lightning, and a fan of water bullets.
+/// The fight has two phases: when its first health bar (read from the <see cref="Target"/>
+/// on this GameObject) is fully depleted, the croc survives instead of dying — it holds
+/// fire, speaks its <see cref="phase2Lines"/>, visibly regenerates back to full health
+/// over <see cref="phase2RegenDuration"/> seconds, takes on a tell-tale tint and comes
+/// back meaner — faster attacks, quicker projectiles, more lightning, and a fan of water
+/// bullets. Depleting the second bar kills it for real.
 ///
 /// Projectiles are built at runtime from sprites via <see cref="EnemyBullet"/>, so no
 /// prefabs are needed. While the swipe animation plays, <see cref="IronjawFacing"/> is
@@ -54,12 +57,18 @@ public class IronjawAttack : MonoBehaviour
     [Tooltip("Seconds after the dialogue closes before the first attack can land.")]
     [SerializeField] private float introGraceDelay = 1f;
 
+    [Tooltip("The croc can't be damaged until the intro dialogue has been dismissed.")]
+    [SerializeField] private bool immuneBeforeIntro = true;
+
     [Header("Phase 2")]
-    [Tooltip("The croc enters its second phase when its health drops to this fraction " +
-             "(0.5 = half health). 0 = never, single-phase fight. Needs a Target " +
-             "component on this GameObject for its health.")]
-    [Range(0f, 1f)]
-    [SerializeField] private float phase2HealthFraction = 0.5f;
+    [Tooltip("The croc survives its first health bar: when it's fully depleted, phase 2 " +
+             "starts and the bar regenerates to full. Off = single-phase fight. Needs a " +
+             "Target component on this GameObject for its health.")]
+    [SerializeField] private bool enablePhase2 = true;
+
+    [Tooltip("Seconds the phase 2 regeneration takes to climb back to full health. The " +
+             "boss health bar animates up along with it.")]
+    [SerializeField] private float phase2RegenDuration = 2.5f;
 
     [Tooltip("What the croc says between the phases, one entry per box.")]
     [TextArea(2, 4)]
@@ -186,10 +195,19 @@ public class IronjawAttack : MonoBehaviour
         facing = GetComponent<IronjawFacing>();
         bossHealth = GetComponent<Target>();
 
-        if (bossHealth == null && phase2HealthFraction > 0f)
+        if (bossHealth == null && enablePhase2)
         {
             Debug.LogWarning($"{name}: no Target component, the phase 2 trigger can't " +
                              "read health — the fight stays in phase 1.");
+        }
+
+        if (bossHealth != null)
+        {
+            // Shots bounce off until the croc has had its say.
+            bossHealth.Invulnerable = immuneBeforeIntro && playIntroDialogue;
+
+            // The first health bar emptying starts phase 2 instead of killing the croc.
+            bossHealth.SuppressDeath = enablePhase2;
         }
     }
 
@@ -224,10 +242,9 @@ public class IronjawAttack : MonoBehaviour
             return;
         }
 
-        // Hurt enough: stop fighting for a moment, speak, and come back meaner.
-        if (!phase2Triggered && phase2HealthFraction > 0f && bossHealth != null
-            && bossHealth.CurrentHealth > 0f && bossHealth.MaxHealth > 0f
-            && bossHealth.CurrentHealth / bossHealth.MaxHealth <= phase2HealthFraction)
+        // First health bar emptied: stop fighting, speak, refill, and come back meaner.
+        if (!phase2Triggered && enablePhase2 && bossHealth != null
+            && bossHealth.CurrentHealth <= 0f)
         {
             phase2Triggered = true;
             StartCoroutine(EnterPhase2());
@@ -288,6 +305,7 @@ public class IronjawAttack : MonoBehaviour
         if (introLines == null || introLines.Length == 0)
         {
             introFinished = true;
+            DropIntroImmunity();
             return;
         }
 
@@ -306,16 +324,29 @@ public class IronjawAttack : MonoBehaviour
         DialogueManager.Instance.StartDialogue(introSpeakerName, introLines, () =>
         {
             introFinished = true;
+            DropIntroImmunity();
 
             // A moment of mercy before the first attack.
             nextAttackTime = Time.time + introGraceDelay;
         });
     }
 
-    // The mid-fight break: let a swipe in the air land first, hold fire, speak, then
-    // come back faster and nastier.
+    // Talk's over — the hide can be dented now.
+    private void DropIntroImmunity()
+    {
+        if (bossHealth != null)
+        {
+            bossHealth.Invulnerable = false;
+        }
+    }
+
+    // The mid-fight break: let a swipe in the air land first, hold fire, speak, refill
+    // the health bar, then come back faster and nastier.
     private IEnumerator EnterPhase2()
     {
+        // At zero health but not dead: nothing can hurt it during the transition.
+        bossHealth.Invulnerable = true;
+
         while (isSwiping || DialogueManager.Instance.IsDialogueActive)
         {
             yield return null;
@@ -331,6 +362,21 @@ public class IronjawAttack : MonoBehaviour
                 yield return null;
             }
         }
+
+        // The second health bar: health climbs back to full while the boss bar
+        // animates up with it.
+        float start = bossHealth.CurrentHealth;
+        float duration = Mathf.Max(0.01f, phase2RegenDuration);
+        for (float t = 0f; t < duration; t += Time.deltaTime)
+        {
+            bossHealth.SetHealth(Mathf.Lerp(start, bossHealth.MaxHealth, t / duration));
+            yield return null;
+        }
+        bossHealth.SetHealth(bossHealth.MaxHealth);
+
+        // This bar is the last one: depleting it now kills the croc for real.
+        bossHealth.SuppressDeath = false;
+        bossHealth.Invulnerable = false;
 
         // The buffs. Serialized values are mutated in place — fine for a fight that
         // only ever escalates once and ends with the scene.
