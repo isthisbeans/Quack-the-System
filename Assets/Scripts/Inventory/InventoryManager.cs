@@ -278,6 +278,45 @@ public class InventoryManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Takes an item out of the inventory for good — no world drop, both the slot
+    /// icon and the item's GameObject are destroyed. Used for consumed items, like
+    /// a key the exit door keeps. Does nothing when the item isn't stored here.
+    /// </summary>
+    public void RemoveItem(Item item)
+    {
+        if (item == null)
+        {
+            return;
+        }
+
+        EnsureInitialized();
+
+        foreach (Slot slot in slots)
+        {
+            if (slot.currentItem == null)
+            {
+                continue;
+            }
+
+            InventoryItem icon = slot.currentItem.GetComponent<InventoryItem>();
+            if (icon == null || icon.sourceItem != item)
+            {
+                continue;
+            }
+
+            if (EquippedIcon == icon)
+            {
+                EquippedIcon = null;
+            }
+
+            slot.currentItem = null;
+            Destroy(icon.gameObject);
+            Destroy(item.gameObject);
+            return;
+        }
+    }
+
+    /// <summary>
     /// The icon the player should drop next: only the equipped item can be
     /// dropped. Null when nothing is equipped.
     /// </summary>

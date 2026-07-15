@@ -131,6 +131,19 @@ public class Item : MonoBehaviour
         gameObject.SetActive(false);
     }
 
+    /// <summary>
+    /// Copies the captured hand pose from another item. Used on clones restored from
+    /// the inventory snapshot (<see cref="InventoryCarryOver"/>): a clone's Awake runs
+    /// detached, so it can't see the hand its original was captured from. Call after
+    /// the clone's Awake has run, or Awake overwrites the adopted pose.
+    /// </summary>
+    public void AdoptHeldPose(Item source)
+    {
+        hadHolder = source.hadHolder;
+        heldLocalPosition = source.heldLocalPosition;
+        heldLocalRotation = source.heldLocalRotation;
+    }
+
     /// <summary>Called by the InventoryManager when this item is dropped into the world.</summary>
     public void Drop(Vector3 position)
     {

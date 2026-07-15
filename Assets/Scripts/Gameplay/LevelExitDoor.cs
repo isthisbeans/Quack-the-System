@@ -111,6 +111,11 @@ public class LevelExitDoor : MonoBehaviour
              "that don't need a key.")]
     [SerializeField] private Item requiredKey;
 
+    [Tooltip("Consume the key when the door opens: it's removed from the inventory " +
+             "for good, so it doesn't carry over into the next level. Used in " +
+             "Level 2, where the Battery is handed to the greedy robot.")]
+    [SerializeField] private bool consumeKeyOnExit = false;
+
     [Tooltip("Name shown in the dialogue box when the door refuses to open without " +
              "the key.")]
     [SerializeField] private string lockedSpeakerName = "Locked Door";
@@ -293,6 +298,18 @@ public class LevelExitDoor : MonoBehaviour
     /// <summary>Unlock the next level and pop up the LevelFinished screen.</summary>
     private void FinishLevel()
     {
+        // The key stays behind with the door, so InventoryCarryOver won't drag it
+        // into the next level.
+        if (consumeKeyOnExit && requiredKey != null && requiredKey.InInventory)
+        {
+            InventoryManager inventory =
+                FindFirstObjectByType<InventoryManager>(FindObjectsInactive.Include);
+            if (inventory != null)
+            {
+                inventory.RemoveItem(requiredKey);
+            }
+        }
+
         if (ProgressManager.Instance != null)
         {
             ProgressManager.Instance.MarkLevelComplete(levelIndex);

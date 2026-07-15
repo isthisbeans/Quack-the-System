@@ -53317,6 +53317,7 @@ MonoBehaviour:
   tipLines: []
   tipSpeakerName: Zyn
   requiredKey: {fileID: 1930080388}
+  consumeKeyOnExit: 1
   lockedSpeakerName: Greedy Robot
   lockedLines:
   - Stop right there.
