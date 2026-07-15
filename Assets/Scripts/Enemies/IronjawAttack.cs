@@ -189,6 +189,13 @@ public class IronjawAttack : MonoBehaviour
     /// </summary>
     public bool IntroDone => !playIntroDialogue || introFinished;
 
+    /// <summary>
+    /// True from the moment the first health bar is depleted, i.e. as soon as the phase 2
+    /// transition (dialogue + regeneration) begins. <see cref="BossMusic"/> watches this
+    /// to switch to the phase 2 track.
+    /// </summary>
+    public bool InPhase2 => phase2Triggered;
+
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
