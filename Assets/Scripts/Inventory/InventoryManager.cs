@@ -22,6 +22,7 @@ public class InventoryManager : MonoBehaviour
 
     private Slot[] slots;
     private PlayerItemHandler player;
+    private bool initialized;
 
     /// <summary>The icon of the currently equipped item (null when nothing is equipped).</summary>
     public InventoryItem EquippedIcon { get; private set; }
@@ -36,6 +37,23 @@ public class InventoryManager : MonoBehaviour
 
     private void Start()
     {
+        InitializeItems();
+    }
+
+    /// <summary>
+    /// Restores the items carried over from the previous level, then adds this
+    /// scene's starting items. Runs once — called from both this Start and
+    /// <see cref="PlayerItemHandler"/>'s, because this object's own Start never
+    /// runs while the menu page starts closed.
+    /// </summary>
+    public void InitializeItems()
+    {
+        if (initialized)
+        {
+            return;
+        }
+        initialized = true;
+
         // Items carried over from the previous level go back into their slots first,
         // re-equipping whatever the player was holding.
         InventoryCarryOver.RestoreInto(this);

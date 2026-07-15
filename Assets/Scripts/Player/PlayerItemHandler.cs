@@ -25,12 +25,14 @@ public class PlayerItemHandler : MonoBehaviour
 
     private void Start()
     {
-        // Items carried over from the previous level go back into the inventory as the
-        // scene starts. The InventoryManager also does this in its own Start, but that
-        // never runs while the menu page starts closed — so the always-active player
-        // drives it too (only the first restore per scene does anything, so both
-        // calling is harmless).
-        InventoryCarryOver.RestoreInto(inventory);
+        // Carried-over and starting items go into the inventory as the scene starts.
+        // The InventoryManager does this in its own Start, but that never runs while
+        // the menu page starts closed — so the always-active player drives it too
+        // (initializing is one-shot, so both calling is harmless).
+        if (inventory != null)
+        {
+            inventory.InitializeItems();
+        }
     }
 
     private void Update()
