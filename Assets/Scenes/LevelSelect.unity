@@ -669,6 +669,7 @@ GameObject:
   - component: {fileID: 811807577}
   - component: {fileID: 811807576}
   - component: {fileID: 811807575}
+  - component: {fileID: 811807579}
   m_Layer: 0
   m_Name: Node_Stage1
   m_TagString: Untagged
@@ -796,6 +797,34 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 811807573}
   m_CullTransparentMesh: 1
+--- !u!114 &811807579
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 811807573}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16bd89a00aa5933449f2349dfb244f5a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelNodeCutscene
+  lines:
+  - In the vast forest, there was a duck that was different from the others.
+  - While its flock chose to live peacefully, it instead chose to explore the vast,
+    unknown world,
+  - always asking itself, "What would the world outside of this forest look like?"
+  - With its limitless curiosity, it started its very own journey to find what was
+    too far for the eye to see
+  - without knowing that this journey would alter the fate of the world forever.
+  - Press WASD or Arrow keys to move around. Press F to interact.
+  charactersPerSecond: 30
+  font: {fileID: 0}
+  fontSize: 44
+  textColor: {r: 1, g: 1, b: 1, a: 1}
+  advanceKey: 20
+  fadeInSeconds: 0.5
+  playOnlyOnce: 0
 --- !u!1 &881649558
 GameObject:
   m_ObjectHideFlags: 0

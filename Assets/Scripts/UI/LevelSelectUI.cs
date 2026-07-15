@@ -90,7 +90,17 @@ public class LevelSelectUI : MonoBehaviour
             if (unlocked)
             {
                 string scene = node.sceneName;
-                node.Button.onClick.AddListener(() => LoadLevel(scene));
+
+                // Nodes with a LevelNodeCutscene play their dialogue first, then load.
+                var cutscene = node.GetComponent<LevelNodeCutscene>();
+                if (cutscene != null)
+                {
+                    node.Button.onClick.AddListener(() => cutscene.Play(() => LoadLevel(scene)));
+                }
+                else
+                {
+                    node.Button.onClick.AddListener(() => LoadLevel(scene));
+                }
             }
         }
 
